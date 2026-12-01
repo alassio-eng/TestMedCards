@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Fisica Semestre Filtro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Kalam:wght@700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, clear, fast on a phone
+   IDEA the student's own formula sheet: squared paper, blue pen, each unit boxed in its coloured ink
+   PICTURE the working quiz card itself; on home, the seven boxed unit labels with progress bars
+   COLOUR white squared paper, blue-pen ink, the seven unit inks from the sheets, green/red for right/wrong
+   TYPE Kalam for the boxed unit labels, Figtree for text, STIX Two for formulas on flashcards
+   LAYOUT one column up to 760px; unit tiles in a wrapping grid; on phone: title, tiles, modes */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfdff,#0f131c);--grid:light-dark(rgba(37,74,160,.07),rgba(160,185,255,.055));
+--ink:light-dark(#141b33,#e7ebf5);--mut:light-dark(#566084,#9ba5bf);--card:light-dark(#ffffff,#171d2a);
+--line:light-dark(#d5dcea,#2b3447);--soft:light-dark(#eef2fb,#1e2536);
+--pen:light-dark(#1d3c94,#8fb0ff);--onpen:light-dark(#ffffff,#0c1430);
+--ok:light-dark(#127a42,#4bd690);--ko:light-dark(#c0262d,#ff8080);
+--u1:light-dark(#558a0c,#9bd34a);--u2:light-dark(#d4501a,#ff9a5c);--u3:light-dark(#147aa8,#5cc3ef);--u4:light-dark(#d96d0c,#ffb055);--u5:light-dark(#bf2a2a,#ff7b7b);--u6:light-dark(#2155bf,#7fa6ff);--u7:light-dark(#87297f,#e08ad9)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--pen) 55%,transparent);outline-offset:2px}
+sup,sub{line-height:0}
+.wrap{max-width:780px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 56px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 6px;max-width:60ch}
+.exam{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.exam b{color:var(--pen);white-space:nowrap}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:28px 0 10px;flex-wrap:wrap}
+.sec h2{font-size:18px}
+.mini{border:0;background:none;color:var(--pen);font-weight:600;padding:8px 4px;min-height:40px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.ut{text-align:left;display:grid;gap:3px;padding:12px 14px 12px;border:2px solid var(--c);border-radius:6px 14px 8px 12px;background:color-mix(in srgb,var(--c) 7%,var(--card));transition:opacity .2s}
+.ut:nth-child(odd){transform:rotate(-.6deg)}
+.ut:nth-child(even){transform:rotate(.5deg)}
+.ut:not(.on){opacity:.42;background:var(--card)}
+.ul{font-family:Kalam,cursive;font-size:21px;color:var(--c);line-height:1.1}
+.un{font-weight:700;font-size:16px;line-height:1.25}
+.um,.us{font-size:13px;color:var(--mut)}
+.bar{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c,var(--pen));border-radius:3px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.mode p{margin:0;color:var(--mut);font-size:15px}
+.mode .btn{margin-top:auto;align-self:flex-start}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 12%,var(--card));color:var(--pen);font-weight:700}
+.btn{border:0;border-radius:12px;background:var(--pen);color:var(--onpen);font-weight:700;padding:11px 20px;min-height:46px}
+.btn.ghost{background:transparent;color:var(--pen);border:1.5px solid var(--pen)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.notes-link{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border-radius:14px;border:1.5px dashed var(--ko);background:color-mix(in srgb,var(--ko) 6%,var(--card))}
+.notes-link b{color:var(--ko)}
+.foot{margin-top:28px;font-size:13px;color:var(--mut)}
+.foot button{font-size:13px}
+.qbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)}
+.x{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600}
+.prog{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pen);transition:width .3s}
+.cnt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.qcard{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px clamp(14px,3vw,24px) 20px}
+.tag{display:inline-block;font-family:Kalam,cursive;font-size:17px;color:var(--c);border:2px solid var(--c);border-radius:5px 11px 6px 10px;padding:1px 9px 0;margin-bottom:10px}
+.tag small{font-family:Figtree,sans-serif;font-size:13px;color:var(--mut);margin-left:6px}
+.qt{font-size:clamp(18px,2.6vw,21px);font-weight:600;line-height:1.45;margin:0 0 16px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;min-height:52px;line-height:1.4}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--mut)}
+.opt:not(:disabled):hover{border-color:var(--pen)}
+.opt.sel{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 10%,var(--card))}
+.opt.sel .l{background:var(--pen);color:var(--onpen);border-color:var(--pen)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.ok .l{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.opt.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 10%,var(--card))}
+.opt.ko .l{background:var(--ko);border-color:var(--ko);color:var(--card)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default;color:inherit}
+.cp{display:flex;gap:10px;flex-wrap:wrap}
+.cp input{flex:1 1 200px;font-size:18px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:48px;text-transform:none}
+.cp input.ok{border-color:var(--ok)}
+.cp input.ko{border-color:var(--ko)}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--ko) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ko) 35%,transparent)}
+.fb.good{background:color-mix(in srgb,var(--ok) 9%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.fb>b:first-child{color:var(--ko)}
+.fb.good>b:first-child{color:var(--ok)}
+.fb p{margin:8px 0 12px}
+.under{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:8px 0 4px}
+.nv{height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.nv.has{background:color-mix(in srgb,var(--pen) 16%,var(--card));border-color:color-mix(in srgb,var(--pen) 40%,var(--line))}
+.nv.cur{border-color:var(--pen);box-shadow:0 0 0 2px var(--pen) inset}
+.navl{font-size:13px;color:var(--mut);margin-top:10px}
+.timer{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--ko)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.score div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.score b{display:block;font-size:clamp(26px,5vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mut)}
+.big{font-size:clamp(56px,13vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.big small{font-size:.4em;color:var(--mut);font-weight:600}
+.pass{color:var(--ok);font-weight:700}
+.fail{color:var(--ko);font-weight:700}
+.urow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.urow .bar{margin:0;height:10px}
+.urow span:last-child{font-variant-numeric:tabular-nums;color:var(--mut)}
+.rev{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.rev li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rev li p{margin:4px 0}
+.rev .qq{font-weight:600}
+.rev .ex{color:var(--mut);font-size:15px}
+.st{font-size:13px;font-weight:700}
+.st.g{color:var(--ok)}.st.b{color:var(--ko)}.st.n{color:var(--mut)}
+.fc{perspective:1200px;margin:14px 0}
+.fc .in{position:relative;min-height:290px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:2px solid var(--c);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;gap:12px}
+.face.back{transform:rotateY(180deg);background:color-mix(in srgb,var(--c) 6%,var(--card))}
+.face .nm{font-size:clamp(22px,5vw,28px);font-weight:800;line-height:1.2;text-wrap:balance}
+.face .fm{font-family:"STIX Two Text",Georgia,serif;font-size:clamp(21px,4.8vw,27px);line-height:1.5;text-wrap:balance}
+.face .nt{font-size:15px;color:var(--mut);max-width:46ch}
+.face .tap{font-size:13px;color:var(--mut)}
+.corr{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.corr li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.corr .what{font-weight:700}
+.corr .was{color:var(--ko);font-size:15px}
+.corr .is{color:var(--ok);font-size:15px;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(10,14,25,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{background:var(--card);border-radius:16px;padding:20px;max-width:420px;width:100%;border:1px solid var(--line)}
+.modal p{margin:0 0 16px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:30;max-width:90vw}
+@media(max-width:600px){.ut:nth-child(n){transform:none}.ut{padding:10px 11px}.un{font-size:15px}.ul{font-size:19px}.urow{grid-template-columns:minmax(0,7em) minmax(0,1fr) max-content;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fc .in,.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Fisica, semestre filtro</h1><p class="lead">Se resti bloccato su questa schermata, l'anteprima che stai usando non fa partire il quiz. Apri il file con un browser (Chrome o Safari) oppure usa il link della pagina online.</p></div>
+<script>
+{
+const UN={1:"Grandezze e cinematica",2:"Energia, urti e leve",3:"Fluidi",4:"Onde e acustica",5:"Termodinamica",6:"Elettricità e magnetismo",7:"Onde EM, decadimento, ottica"};
+
+/* ---------- Domande a risposta multipla: [unità, domanda, corretta, [4 distrattori], spiegazione] ---------- */
+const M=[
+[1,"Quale di queste grandezze è <b>intensiva</b>?","Densità",["Massa","Volume","Energia","Carica elettrica"],"Le grandezze intensive non dipendono dalla quantità di materia: temperatura, densità, pressione. Massa, volume, energia e carica sono estensive."],
+[1,"Quale di queste grandezze è <b>estensiva</b>?","Volume",["Temperatura","Pressione","Densità","Concentrazione"],"Il volume raddoppia se raddoppi la quantità di materia; le altre no."],
+[1,"Quale di queste grandezze è <b>vettoriale</b>?","Quantità di moto",["Energia cinetica","Pressione","Temperatura","Lavoro"],"p = m·v ha direzione e verso (quelli di v). Energia, lavoro, pressione e temperatura sono scalari."],
+[1,"Quale di queste grandezze è <b>scalare</b>?","Energia",["Forza","Accelerazione","Velocità","Momento torcente"],"L'energia è definita da un solo numero con la sua unità di misura."],
+[1,"Il peso di un corpo è:","una grandezza vettoriale ed estensiva",["una grandezza scalare e intensiva","una grandezza scalare ed estensiva","una grandezza vettoriale e intensiva","uguale alla massa del corpo"],"Il peso è una forza (P = m·g, vettore) proporzionale alla massa, quindi estensivo. Nei tuoi appunti compare tra le intensive."],
+[1,"1 atm corrisponde a:","760 mmHg",["76 mmHg","1,01·10<sup>3</sup> Pa","101 bar","7600 Torr"],"1 atm = 760 mmHg = 760 Torr ≈ 1,01·10<sup>5</sup> Pa ≈ 1,01 bar."],
+[1,"1 kcal equivale a circa:","4184 J",["4,184 J","1000 J","418,4 J","4,184·10<sup>6</sup> J"],"1 cal = 4,184 J, quindi 1 kcal = 4184 J."],
+[1,"1 eV equivale a:","1,6·10<sup>−19</sup> J",["1,6·10<sup>19</sup> J","9,1·10<sup>−31</sup> J","6,6·10<sup>−34</sup> J","1,6·10<sup>−16</sup> J"],"1 eV è l'energia acquistata da un elettrone (carica 1,6·10<sup>−19</sup> C) accelerato da una d.d.p. di 1 V."],
+[1,"1 litro equivale a:","1 dm<sup>3</sup>",["1 cm<sup>3</sup>","1 m<sup>3</sup>","10<sup>−6</sup> m<sup>3</sup>","100 cm<sup>3</sup>"],"1 L = 1 dm<sup>3</sup> = 10<sup>−3</sup> m<sup>3</sup> = 1000 cm<sup>3</sup>."],
+[1,"Nel moto rettilineo uniforme (MRU):","la velocità è costante e l'accelerazione è nulla",["l'accelerazione è costante e diversa da zero","la velocità cresce linearmente nel tempo","lo spazio è proporzionale a t²","agisce una forza risultante costante non nulla"],"MRU: s = s₀ + v·t con v costante, a = 0 (forza risultante nulla)."],
+[1,"Nel moto rettilineo uniformemente accelerato il grafico spazio–tempo è:","un arco di parabola",["una retta orizzontale","una retta inclinata","un ramo di iperbole","una curva esponenziale"],"s = s₀ + v₀t + ½at² è di secondo grado in t. È il grafico velocità–tempo a essere una retta."],
+[1,"In un moto parabolico senza attrito, la componente orizzontale della velocità:","resta costante",["diminuisce linearmente","aumenta linearmente","si annulla nel punto più alto","vale g·t"],"In orizzontale non c'è accelerazione: è un MRU con v<sub>x</sub> costante."],
+[1,"Nel punto più alto della traiettoria di un proiettile:","v<sub>y</sub> = 0 e l'accelerazione vale g verso il basso",["la velocità è nulla","l'accelerazione è nulla","v<sub>x</sub> = 0","l'accelerazione è massima e verso l'alto"],"Resta la componente v<sub>x</sub>; l'accelerazione è sempre g verso il basso."],
+[1,"Se raddoppi la velocità di lancio verticale, l'altezza massima:","quadruplica",["raddoppia","resta uguale","aumenta di √2 volte","dimezza"],"h<sub>max</sub> = v₀²/(2g): dipende dal quadrato di v₀."],
+[1,"Il tempo di caduta libera, partendo da fermo, da un'altezza h è:","√(2h/g)",["2h/g","√(h/2g)","√(gh)","2gh"],"Da h = ½gt² si ricava t = √(2h/g)."],
+[1,"Senza attrito, a parità di v₀, la gittata massima si ottiene con un angolo di:","45°",["30°","60°","90°","0°"],"Gittata = v₀²·sin(2θ)/g, massima per 2θ = 90°."],
+[1,"Nel moto circolare uniforme l'accelerazione:","vale v²/r ed è diretta verso il centro",["è nulla perché la velocità è costante in modulo","vale v²/r ed è tangente alla traiettoria","vale ω·r ed è diretta verso il centro","vale v·r ed è diretta verso l'esterno"],"Cambia la direzione della velocità: a<sub>c</sub> = v²/r = ω²r, centripeta."],
+[1,"Nel moto circolare uniforme la velocità angolare ω vale:","2π/T",["2πr/T","T/2π","2πT","v·r"],"ω = 2π/T = 2πf (rad/s); 2πr/T è invece la velocità tangenziale v."],
+[1,"Due corpi di massa diversa cadono nel vuoto dalla stessa altezza:","arrivano a terra insieme",["arriva prima il più pesante","arriva prima il più leggero","arriva prima quello più grande","dipende dalla loro densità"],"Nel vuoto l'accelerazione è g per tutti, indipendente dalla massa."],
+[1,"Quale relazione del MRUA <b>non</b> contiene il tempo?","v² − v₀² = 2a·Δs",["v = v₀ + at","s = s₀ + v₀t + ½at²","a = Δv/Δt","v<sub>m</sub> = Δs/Δt"],"Δs = (v² − v₀²)/(2a): utile quando non conosci t."],
+[2,"L'energia potenziale elastica di una molla deformata di Δx è:","½kΔx²",["kΔx","½kΔx","kΔx²","½mv²"],"U<sub>el</sub> = ½kΔx²; kΔx è il modulo della forza elastica (legge di Hooke)."],
+[2,"L'energia cinetica di rotazione di un corpo rigido è:","½Iω²",["½mω²","Iω","½Iω","Iω²/r"],"È l'analogo di ½mv², con I al posto di m e ω al posto di v."],
+[2,"Il teorema dell'impulso afferma che l'impulso di una forza è uguale:","alla variazione della quantità di moto",["alla quantità di moto finale","al lavoro compiuto dalla forza","alla variazione di energia cinetica","al prodotto massa per accelerazione"],"I = F·Δt = Δp = m·v<sub>f</sub> − m·v<sub>i</sub>. Nei tuoi appunti è scritto I = Q: va letto I = ΔQ."],
+[2,"L'unità di misura dell'impulso nel SI è:","N·s",["N/s","J","W","N·m"],"I = F·Δt → N·s, equivalente a kg·m/s come la quantità di moto."],
+[2,"La quantità di moto di un sistema si conserva quando:","la risultante delle forze esterne è nulla",["l'energia cinetica è costante","l'urto è elastico","non ci sono forze interne","ogni corpo ha velocità costante"],"Vale in tutti gli urti (elastici e anelastici) di un sistema isolato; l'energia cinetica si conserva solo negli urti elastici."],
+[2,"In un urto completamente anelastico:","si conserva la quantità di moto ma non l'energia cinetica",["si conservano quantità di moto ed energia cinetica","si conserva l'energia cinetica ma non la quantità di moto","non si conserva nessuna delle due","i corpi rimbalzano con la stessa velocità"],"I corpi restano uniti; parte dell'energia cinetica diventa calore e deformazione."],
+[2,"Il momento d'inerzia di un punto materiale di massa m a distanza r dall'asse è:","m·r²",["m·r","½m·r","m²·r","m/r²"],"I = m·r² (kg·m²). Per più punti si sommano i contributi."],
+[2,"Il momento torcente di una forza F con braccio b vale:","M = b·F",["M = F/b","M = b²·F","M = F·Δt","M = m·b"],"Il braccio è la distanza tra l'asse e la retta d'azione della forza; unità N·m."],
+[2,"Una leva è vantaggiosa quando:","il braccio della forza motrice è maggiore di quello della resistente",["il braccio della forza motrice è minore di quello della resistente","i due bracci sono uguali","la forza motrice è maggiore della resistente","è di terzo genere"],"Equilibrio: F<sub>m</sub>·b<sub>m</sub> = F<sub>r</sub>·b<sub>r</sub>; guadagno G = F<sub>r</sub>/F<sub>m</sub> = b<sub>m</sub>/b<sub>r</sub> &gt; 1."],
+[2,"L'avambraccio che regge un peso (bicipite inserito tra gomito e mano) è una leva:","di terzo genere, svantaggiosa",["di primo genere, sempre vantaggiosa","di secondo genere, vantaggiosa","di terzo genere, vantaggiosa","indifferente"],"La forza motrice (bicipite) sta tra fulcro (gomito) e resistenza (mano): b<sub>m</sub> &lt; b<sub>r</sub>, guadagno &lt; 1."],
+[2,"Due masse m e 3m sono a distanza d. Il centro di massa si trova:","a 3d/4 dalla massa m",["a d/4 dalla massa m","a metà distanza","a d/3 dalla massa m","a 2d/3 dalla massa 3m"],"x<sub>CM</sub> = (m·0 + 3m·d)/(4m) = 3d/4: più vicino alla massa maggiore."],
+[2,"Se la velocità di un corpo raddoppia, la sua energia cinetica:","quadruplica",["raddoppia","resta uguale","dimezza","aumenta di √2 volte"],"K = ½mv² è proporzionale a v²."],
+[2,"Il valore di sin 30° è:","1/2",["√3/2","√2/2","√3/3","1"],"sin 30° = cos 60° = 1/2."],
+[2,"Il valore di tan 60° è:","√3 ≈ 1,73",["√3/3 ≈ 0,577","1","1/2","√3/2 ≈ 0,866"],"tan 60° = sin 60°/cos 60° = (√3/2)/(1/2) = √3."],
+[2,"cos 45° vale circa:","0,707",["0,5","0,866","1","0,577"],"cos 45° = sin 45° = √2/2 ≈ 0,707."],
+[2,"Un corpo scivola senza attrito da un'altezza h. La sua velocità in fondo:","non dipende dalla massa",["è proporzionale alla massa","è proporzionale ad h","dipende dalla forma dello scivolo","è inversamente proporzionale alla massa"],"mgh = ½mv² → v = √(2gh): la massa si semplifica, conta solo il dislivello."],
+[2,"Il lavoro di una forza F che sposta un corpo di s, formando un angolo α con lo spostamento, vale:","F·s·cos α",["F·s·sin α","F·s","F/s","½F·s²"],"Compie lavoro solo la componente lungo lo spostamento; per α = 90° il lavoro è nullo."],
+[3,"La legge di Stevino dice che la pressione in un liquido a profondità h è:","p = p₀ + d·g·h",["p = p₀ − d·g·h","p = d·g/h","p = p₀·d·g·h","p = F·S"],"La pressione cresce linearmente con la profondità; p₀ è la pressione in superficie."],
+[3,"In un torchio idraulico con S₂ = 10·S₁, la forza F₂ è:","10 volte F₁",["uguale a F₁","1/10 di F₁","100 volte F₁","√10 volte F₁"],"Pascal: F₁/S₁ = F₂/S₂, la pressione si trasmette inalterata."],
+[3,"La spinta di Archimede su un corpo immerso è uguale:","al peso del fluido spostato",["al peso del corpo","alla massa del fluido spostato","al volume del corpo per g","alla pressione sul fondo"],"S<sub>A</sub> = d<sub>fluido</sub>·V<sub>immerso</sub>·g."],
+[3,"Un corpo galleggia in acqua con il 90% del volume immerso. La sua densità è:","0,9 g/cm³",["1,1 g/cm³","0,1 g/cm³","9 g/cm³","1 g/cm³"],"All'equilibrio d<sub>c</sub>·V<sub>c</sub> = d<sub>a</sub>·V<sub>imm</sub>, quindi V<sub>imm</sub>/V<sub>c</sub> = d<sub>c</sub>/d<sub>a</sub>."],
+[3,"Un corpo completamente immerso affonda se:","la sua densità è maggiore di quella del fluido",["la sua densità è minore di quella del fluido","il suo volume è grande","la spinta supera il peso","il fluido è più denso del corpo"],"Peso d<sub>c</sub>Vg &gt; spinta d<sub>f</sub>Vg equivale a d<sub>c</sub> &gt; d<sub>f</sub>."],
+[3,"Una colonna d'acqua alta circa 10 m esercita una pressione di circa:","1 atm",["0,1 atm","10 atm","100 atm","0,01 atm"],"dgh = 1000·10·10 = 10<sup>5</sup> Pa ≈ 1 atm."],
+[3,"La pressione indicata da un manometro (pressione relativa) è:","la differenza tra pressione assoluta e atmosferica",["la pressione assoluta","la somma di pressione assoluta e atmosferica","sempre uguale a 1 atm","la pressione atmosferica"],"p<sub>ass</sub> = p<sub>atm</sub> ± Δp."],
+[3,"In un condotto la sezione si dimezza. La velocità del fluido ideale:","raddoppia",["dimezza","quadruplica","resta uguale","diventa 1/4"],"Continuità: Q = S·v costante, quindi S/2 dà 2v."],
+[3,"Se il <b>raggio</b> di un condotto si dimezza, la velocità di un fluido ideale:","quadruplica",["raddoppia","dimezza","resta uguale","si riduce a 1/4"],"S = πr²: raggio/2 → sezione/4 → velocità ×4."],
+[3,"Per Bernoulli, in un condotto orizzontale, dove la velocità è maggiore la pressione è:","minore",["maggiore","uguale","nulla","il doppio"],"A quota costante p + ½dv² = costante: se v cresce, p cala (effetto Venturi)."],
+[3,"La portata Q di un condotto si misura in:","m³/s",["m/s","m²/s","kg/m³","Pa·s"],"Q = V/Δt = S·v."],
+[3,"Per la legge di Poiseuille, se il raggio di un vaso si dimezza (a parità di Δp) la portata:","diventa 1/16",["dimezza","diventa 1/4","diventa 1/8","raddoppia"],"Q = πr⁴Δp/(8ηL) ∝ r⁴, e (1/2)⁴ = 1/16."],
+[3,"La resistenza idrodinamica di un condotto è proporzionale a:","1/r⁴",["r⁴","1/r²","r²","1/r"],"R = Δp/Q = 8ηL/(πr⁴)."],
+[3,"In un fluido viscoso che scorre in un tubo (regime laminare) la velocità è:","massima al centro e nulla alle pareti",["uguale in tutti i punti della sezione","massima alle pareti e nulla al centro","nulla ovunque","massima a metà raggio"],"Profilo parabolico: v = v<sub>max</sub>(1 − r²/R²)."],
+[3,"La tensione superficiale si misura in:","N/m",["N/m²","N·m","Pa·s","J/m³"],"γ = F/L = E/A: N/m equivale a J/m²."],
+[3,"In un capillare più sottile, un liquido che bagna le pareti sale:","di più",["di meno","della stessa altezza","per niente","sotto il livello esterno"],"Legge di Jurin: h = 2γcosθ/(dgr), inversamente proporzionale al raggio."],
+[3,"La sovrapressione in una bolla di sapone di raggio r (due superfici) è:","4γ/r",["2γ/r","γ/r","γ·r","4γ·r"],"Laplace: una superficie (goccia) dà 2γ/r; la lamina di sapone ha due superfici, quindi 4γ/r."],
+[3,"Nella legge di Poiseuille la viscosità η compare:","al denominatore: viscosità maggiore, portata minore",["al numeratore: viscosità maggiore, portata maggiore","non compare","elevata alla quarta","solo per i fluidi ideali"],"Q = πr⁴Δp/(8ηL)."],
+[3,"La densità dell'acqua è circa:","1000 kg/m³",["1 kg/m³","100 kg/m³","10 000 kg/m³","1 kg/cm³"],"1 g/cm³ = 1 kg/L = 1000 kg/m³."],
+[4,"Nell'onda armonica s = A·cos(kx − ωt + φ₀), ω vale:","2π/T",["2π/λ","λ/T","2πT","T/2π"],"ω è la pulsazione: 2π/T = 2πf (rad/s)."],
+[4,"Il numero d'onda angolare k vale:","2π/λ",["2π/T","λ/2π","2πλ","1/T"],"k = 2π/λ (rad/m)."],
+[4,"La velocità di propagazione di un'onda è:","v = λ·f = ω/k",["v = λ/f","v = ω·k","v = f/λ","v = k/ω"],"In un periodo l'onda avanza di una lunghezza d'onda: v = λ/T = λf."],
+[4,"In un'onda trasversale le particelle del mezzo oscillano:","perpendicolarmente alla direzione di propagazione",["parallelamente alla direzione di propagazione","lungo cerchi","non oscillano","solo nei fluidi"],"Trasversale = ⊥, longitudinale = //. Nei tuoi appunti le due annotazioni sono invertite."],
+[4,"Il suono nell'aria è:","un'onda meccanica longitudinale",["un'onda meccanica trasversale","un'onda elettromagnetica","un'onda elettromagnetica trasversale","un'onda che si propaga anche nel vuoto"],"Compressioni e rarefazioni dell'aria lungo la direzione di propagazione."],
+[4,"La velocità di un'onda su una corda tesa è:","√(T/μ)",["√(μ/T)","T/μ","T·μ","√(B/d)"],"T tensione, μ densità lineare (kg/m). √(B/d) vale per le onde longitudinali in un mezzo."],
+[4,"Se la distanza da una sorgente sonora isotropa raddoppia, l'intensità:","diventa 1/4",["dimezza","resta uguale","diventa 1/8","raddoppia"],"I = P/(4πr²) ∝ 1/r²."],
+[4,"Se l'intensità sonora aumenta di 100 volte, il livello sonoro aumenta di:","20 dB",["100 dB","2 dB","10 dB","40 dB"],"L = 10·log₁₀(I/I₀): ×100 dà +10·2 = +20 dB."],
+[4,"Le frequenze udibili dall'orecchio umano vanno circa:","da 20 Hz a 20 000 Hz",["da 2 Hz a 2000 Hz","da 200 Hz a 200 000 Hz","da 20 Hz a 2000 Hz","da 0 Hz a 20 Hz"],"Sotto 20 Hz infrasuoni, sopra 20 kHz ultrasuoni."],
+[4,"L'ecografia usa:","ultrasuoni",["infrasuoni","raggi X","onde radio","raggi gamma"],"Ultrasuoni: oltre 20 kHz (in diagnostica, nell'ordine dei MHz)."],
+[4,"Una sorgente sonora si avvicina a un osservatore fermo. La frequenza percepita è:","maggiore di quella emessa",["minore di quella emessa","uguale a quella emessa","nulla","legata solo all'intensità"],"Effetto Doppler: f₀ = f<sub>s</sub>·v/(v − v<sub>s</sub>) in avvicinamento."],
+[4,"Se l'ampiezza di un'onda raddoppia, l'energia trasportata:","quadruplica",["raddoppia","resta uguale","dimezza","diventa 8 volte"],"E = ½μω²A²λ ∝ A²."],
+[4,"Il suono <b>non</b> si propaga:","nel vuoto",["nell'acqua","nell'acciaio","nell'aria","nei tessuti biologici"],"È un'onda meccanica: serve un mezzo materiale."],
+[4,"L'intensità di un'onda si misura in:","W/m²",["W","J","dB/m","N/m²"],"I = P/A. Il livello sonoro in dB è un'altra grandezza, logaritmica."],
+[4,"Un livello sonoro di 0 dB corrisponde a:","I = I₀, la soglia di udibilità",["assenza totale di onda","I = 1 W/m²","soglia del dolore","I = 10·I₀"],"L = 10·log(I₀/I₀) = 10·log 1 = 0, con I₀ = 10<sup>−12</sup> W/m²."],
+[4,"Passando dall'aria all'acqua, un'onda sonora mantiene invariata:","la frequenza",["la velocità","la lunghezza d'onda","l'ampiezza","l'intensità"],"La frequenza la impone la sorgente; cambiano v e quindi λ = v/f."],
+[5,"Il primo principio della termodinamica (L = lavoro compiuto dal sistema) è:","ΔU = Q − L",["ΔU = Q + L","ΔU = L − Q","Q = ΔU − L","ΔU = Q·L"],"Il calore assorbito va in energia interna e in lavoro verso l'esterno."],
+[5,"In una trasformazione isocora:","L = 0 e ΔU = Q",["Q = 0 e ΔU = −L","ΔU = 0 e Q = L","la temperatura è costante","la pressione è costante"],"Volume costante: nessun lavoro p·ΔV."],
+[5,"In un'espansione isoterma di un gas ideale:","ΔU = 0 e Q = L",["Q = 0 e ΔU = −L","L = 0 e ΔU = Q","ΔU = Q + L","il gas si raffredda"],"L'energia interna di un gas ideale dipende solo da T."],
+[5,"In una trasformazione adiabatica:","Q = 0 e ΔU = −L",["L = 0","ΔU = 0","la temperatura è costante","la pressione è costante"],"Nessuno scambio di calore: il lavoro si fa a spese dell'energia interna."],
+[5,"Il lavoro di un gas che si espande a pressione costante è:","L = p·ΔV",["L = V·Δp","L = p/ΔV","L = 0","L = n·R"],"È l'area sotto la trasformazione nel piano p–V."],
+[5,"Durante un passaggio di stato (es. fusione del ghiaccio) la temperatura:","resta costante",["aumenta","diminuisce","oscilla","dipende dalla massa"],"Il calore latente Q = L·m rompe i legami, non alza la temperatura."],
+[5,"Una reazione con ΔH &lt; 0 è:","esotermica, ma non per forza spontanea",["endotermica","sempre spontanea","sempre all'equilibrio","mai spontanea"],"La spontaneità la decide ΔG = ΔH − TΔS, non ΔH da solo (nei tuoi appunti è scritto «spontaneo»)."],
+[5,"Un processo a T e p costanti è spontaneo se:","ΔG &lt; 0",["ΔG &gt; 0","ΔG = 0","ΔH &gt; 0","ΔS &lt; 0"],"ΔG = ΔH − TΔS &lt; 0: spontaneo; ΔG = 0: equilibrio."],
+[5,"Una reazione con ΔH &gt; 0 e ΔS &gt; 0 è spontanea:","solo ad alte temperature",["a tutte le temperature","solo a basse temperature","mai","solo a 0 K"],"ΔG &lt; 0 quando TΔS &gt; ΔH, cioè per T &gt; ΔH/ΔS."],
+[5,"Una reazione con ΔH &lt; 0 e ΔS &gt; 0 è:","spontanea a qualsiasi temperatura",["mai spontanea","spontanea solo ad alte T","spontanea solo a basse T","sempre all'equilibrio"],"Entrambi i termini rendono ΔG negativo."],
+[5,"In un processo irreversibile l'entropia dell'universo:","aumenta",["diminuisce","resta costante","si annulla","può aumentare o diminuire"],"Secondo principio: ΔS<sub>univ</sub> &gt; 0 se irreversibile, = 0 se reversibile."],
+[5,"Il rendimento di una macchina termica è:","η = L/Q<sub>ass</sub> = 1 − Q<sub>ced</sub>/Q<sub>ass</sub>",["η = Q<sub>ass</sub>/L","η = Q<sub>ced</sub>/Q<sub>ass</sub>","η = L·Q<sub>ass</sub>","η = 1 + Q<sub>ced</sub>/Q<sub>ass</sub>"],"È sempre minore di 1."],
+[5,"Il rendimento di una macchina di Carnot dipende:","solo dalle temperature delle due sorgenti, in kelvin",["dal fluido usato","dalla quantità di gas","dalla pressione massima","dal lavoro compiuto"],"η = 1 − T<sub>f</sub>/T<sub>c</sub>: è il massimo possibile tra quelle due temperature."],
+[5,"Il calore specifico dell'acqua è circa:","4186 J/(kg·K)",["1 J/(kg·K)","418,6 J/(kg·K)","1000 J/(kg·K)","4,186 J/(kg·K)"],"Equivale a 1 cal/(g·°C) = 1 kcal/(kg·°C)."],
+[5,"Mescolando masse uguali d'acqua a 20 °C e a 60 °C (sistema isolato) si ottiene:","40 °C",["80 °C","30 °C","50 °C","20 °C"],"Q<sub>ass</sub> = Q<sub>ced</sub>: con masse uguali la temperatura finale è la media."],
+[5,"L'energia libera di Helmholtz è definita come:","A = U − TS",["A = H − TS","A = U + pV","A = H + TS","A = U − pV"],"A = U − TS (volume costante); G = H − TS (pressione costante). Nella definizione c'è S, non ΔS."],
+[5,"L'entalpia è definita come:","H = U + pV",["H = U − TS","H = U + TS","H = G + pV","H = Q − L"],"A pressione costante ΔH = ΔU + pΔV = Q<sub>p</sub>."],
+[6,"Se la distanza tra due cariche raddoppia, la forza di Coulomb:","diventa 1/4",["dimezza","raddoppia","quadruplica","resta uguale"],"F = k₀Qq/r² ∝ 1/r²."],
+[6,"La costante di Coulomb k₀ nel vuoto vale circa:","9·10<sup>9</sup> N·m²/C²",["8,85·10<sup>−12</sup> N·m²/C²","6,67·10<sup>−11</sup> N·m²/C²","4π·10<sup>−7</sup> N·m²/C²","1,6·10<sup>−19</sup> N·m²/C²"],"k₀ = 1/(4πε₀), con ε₀ ≈ 8,85·10<sup>−12</sup> C²/(N·m²)."],
+[6,"Il campo elettrico si può misurare in:","N/C oppure V/m",["C/N","J/C","V·m","N·C"],"E = F/q (N/C); in un campo uniforme E = ΔV/d (V/m)."],
+[6,"Il potenziale generato da una carica puntiforme Q a distanza r è:","V = k₀Q/r",["V = k₀Q/r²","V = k₀Q·r","V = k₀Q²/r","V = Q/r²"],"Il potenziale va come 1/r, il campo come 1/r²."],
+[6,"Il lavoro per spostare una carica q tra due punti con d.d.p. ΔV è:","q·ΔV",["ΔV/q","q/ΔV","q·ΔV²","½q·ΔV"],"ΔV = ΔU/q, quindi L = q·ΔV."],
+[6,"Un filo di lunghezza doppia e sezione doppia (stesso materiale) ha resistenza:","uguale",["doppia","metà","quadrupla","un quarto"],"R = ρL/S: i due fattori 2 si compensano."],
+[6,"La potenza dissipata da una resistenza R percorsa da corrente I è:","P = I²R",["P = I·R","P = I/R","P = R/I²","P = I²/R"],"P = I·ΔV = I²R = ΔV²/R (effetto Joule)."],
+[6,"Due resistenze uguali R collegate in parallelo equivalgono a:","R/2",["2R","R","R²","4R"],"1/R<sub>eq</sub> = 1/R + 1/R = 2/R. In serie invece 2R."],
+[6,"1 ampere equivale a:","1 C/s",["1 C·s","1 V/s","1 J/C","1 Ω·V"],"I = ΔQ/Δt."],
+[6,"Se la distanza tra le armature di un condensatore piano raddoppia, la capacità:","dimezza",["raddoppia","quadruplica","resta uguale","diventa 1/4"],"C = ε₀ε<sub>r</sub>A/d ∝ 1/d."],
+[6,"Inserendo un dielettrico di costante relativa ε<sub>r</sub> tra le armature, la capacità:","aumenta di un fattore ε<sub>r</sub>",["diminuisce di un fattore ε<sub>r</sub>","resta uguale","si annulla","aumenta di un fattore ε<sub>r</sub>²"],"C = ε₀ε<sub>r</sub>A/d."],
+[6,"L'energia immagazzinata in un condensatore è:","½CΔV²",["CΔV²","½CΔV","Q·ΔV","C/ΔV"],"U = ½QΔV = ½CΔV² = Q²/(2C)."],
+[6,"Il campo magnetico di un filo rettilineo a distanza r è:","B = μ₀I/(2πr)",["B = μ₀I/(2πr²)","B = μ₀I·2πr","B = μ₀/(2πIr)","B = k₀I/r²"],"B ∝ I/r; le linee di campo sono circonferenze attorno al filo."],
+[6,"Una carica che si muove parallelamente alle linee di un campo magnetico subisce una forza:","nulla",["massima","pari a qvB","diretta come v","diretta come B"],"F = qvB·sin α con α = 0°. Anche una carica ferma non risente di forza magnetica."],
+[6,"La forza di Lorentz su una carica in moto in un campo magnetico:","è perpendicolare alla velocità e non compie lavoro",["è parallela alla velocità","aumenta l'energia cinetica della carica","è parallela a B","dipende solo dalla carica"],"Cambia solo la direzione del moto (traiettoria circolare), non il modulo della velocità."],
+[6,"Il flusso del campo magnetico attraverso una superficie A è:","Φ = B·A·cos α",["Φ = B·A·sin α","Φ = B/A","Φ = B·A²","Φ = μ₀·I·A"],"α è l'angolo tra B e la normale alla superficie; unità weber (Wb = T·m²)."],
+[6,"Per la legge di Faraday-Neumann-Lenz la f.e.m. indotta è:","−ΔΦ/Δt",["Φ·Δt","ΔΦ·Δt","−Φ/B","B·A"],"Il segno meno (Lenz): la corrente indotta si oppone alla variazione di flusso."],
+[6,"L'unità di misura del campo magnetico è il:","tesla",["weber","henry","farad","coulomb"],"1 T = 1 N/(A·m)."],
+[6,"1 kWh corrisponde a:","3,6·10<sup>6</sup> J",["1000 J","3600 J","3,6·10<sup>5</sup> J","10<sup>6</sup> J"],"1000 W · 3600 s = 3,6·10<sup>6</sup> J. È un'energia, non una potenza."],
+[6,"Una sbarretta di lunghezza L si muove a velocità v perpendicolare a un campo B. La f.e.m. indotta è:","B·L·v",["B·L/v","B/(L·v)","B·v²","L·v/B"],"ΔΦ/Δt = B·(L·v·Δt)/Δt = BLv."],
+[7,"La velocità della luce nel vuoto è legata alle costanti del vuoto da:","c = 1/√(μ₀ε₀)",["c = √(μ₀ε₀)","c = μ₀ε₀","c = 1/(μ₀ε₀)","c = √(μ₀/ε₀)"],"In un mezzo v = 1/√(με), minore di c."],
+[7,"L'energia di un fotone è:","E = h·f = h·c/λ",["E = h·λ","E = h/f","E = h·c·λ","E = ½mc²"],"Più λ è piccola, più il fotone è energetico."],
+[7,"Quale radiazione ha i fotoni più energetici?","Raggi γ",["Ultravioletto","Luce visibile","Infrarosso","Microonde"],"Hanno la frequenza più alta (λ più corta)."],
+[7,"Tra luce rossa e luce blu, sono più energetici i fotoni:","blu",["rossi","uguali","dipende dall'intensità","dipende dal mezzo"],"λ<sub>blu</sub> &lt; λ<sub>rosso</sub>, quindi E = hc/λ è maggiore."],
+[7,"La quantità di moto di un fotone di energia E è:","p = E/c",["p = E·c","p = 0","p = E/c²","p = m·c"],"Equivale a p = h/λ."],
+[7,"Per la legge di Lambert-Beer, se la concentrazione raddoppia l'assorbanza:","raddoppia",["dimezza","quadruplica","resta uguale","aumenta di log 2"],"A = ε·c·l ∝ c."],
+[7,"Una soluzione trasmette il 10% della luce incidente. La sua assorbanza è:","1",["0,1","10","0,9","2"],"A = −log₁₀T = −log₁₀(0,1) = 1."],
+[7,"Se l'assorbanza è 2, la trasmittanza è:","1%",["2%","20%","10%","50%"],"T = 10<sup>−A</sup> = 10<sup>−2</sup>."],
+[7,"Vita media τ e costante di decadimento λ sono legate da:","τ = 1/λ",["τ = λ","τ = ln2/λ","τ = λ·ln2","τ = 2/λ"],"Il tempo di dimezzamento invece è T<sub>½</sub> = τ·ln2 = ln2/λ."],
+[7,"Il tempo di dimezzamento vale:","T<sub>½</sub> = τ·ln2 ≈ 0,69·τ",["T<sub>½</sub> = τ/2","T<sub>½</sub> = 2τ","T<sub>½</sub> = τ","T<sub>½</sub> = τ/ln2"],"Da N₀/2 = N₀·e<sup>−t/τ</sup>."],
+[7,"Dopo 3 tempi di dimezzamento la frazione di nuclei rimasti è:","1/8",["1/3","1/6","1/9","1/16"],"(1/2)³ = 1/8."],
+[7,"L'attività di un campione radioattivo si misura in:","becquerel (decadimenti al secondo)",["sievert","gray","tesla","joule"],"A = N/τ = λN; 1 Bq = 1 decadimento al secondo."],
+[7,"L'indice di rifrazione assoluto di un mezzo è:","n = c/v, sempre ≥ 1",["n = v/c, sempre ≤ 1","n = c·v","n = λ·f","n = c/v, sempre &lt; 1"],"Nei mezzi materiali la luce è più lenta che nel vuoto."],
+[7,"Un raggio passa dall'aria al vetro (n maggiore). Rispetto alla normale si:","avvicina",["allontana","non devia","riflette totalmente","inverte"],"Snell: n₁sinθ₁ = n₂sinθ₂; se n₂ &gt; n₁ allora θ₂ &lt; θ₁."],
+[7,"La riflessione totale può avvenire quando la luce passa:","da un mezzo più rifrangente a uno meno rifrangente",["da un mezzo meno rifrangente a uno più rifrangente","tra due mezzi uguali","solo nel vuoto","solo con luce polarizzata"],"Oltre l'angolo limite, sin θ<sub>L</sub> = n₂/n₁ (fibre ottiche, endoscopi)."],
+[7,"Nell'esperimento di Young, aumentando la distanza d tra le fenditure, le frange:","si avvicinano",["si allontanano","restano uguali","scompaiono","diventano più luminose"],"Δy = λL/d ∝ 1/d."],
+[7,"Una lente con distanza focale f = 0,5 m ha potere diottrico:","2 diottrie",["0,5 diottrie","5 diottrie","50 diottrie","0,2 diottrie"],"P = 1/f (f in metri) = 1/0,5 = 2 D."],
+[7,"Quando la luce passa dall'aria all'acqua:","la frequenza resta uguale, velocità e λ diminuiscono",["la frequenza diminuisce","la velocità aumenta","λ aumenta","non cambia nulla"],"v = c/n e λ = v/f."],
+[7,"L'equazione dei punti coniugati di una lente sottile è:","1/f = 1/p + 1/q",["f = p + q","1/f = 1/p − 1/q","f = p·q","1/f = p + q"],"p distanza dell'oggetto, q distanza dell'immagine."],
+[7,"L'assorbanza è una grandezza:","adimensionale",["che si misura in mol/L","che si misura in cm","che si misura in W/m²","che si misura in L/(mol·cm)"],"A = −log₁₀(I/I₀). ε si misura in L/(mol·cm) proprio perché A risulti adimensionale."]
+];
+
+/* ---------- Completamento: [unità, frase, risposte accettate separate da |, spiegazione] ---------- */
+const C=[
+[1,"La temperatura è una grandezza ______ : non dipende dalla quantità di materia.","intensiva","Intensive: temperatura, densità, pressione."],
+[1,"Nel moto rettilineo uniforme l'accelerazione vale ______ .","0|zero|nulla","La velocità è costante, quindi a = 0."],
+[1,"1 atm corrisponde a ______ mmHg.","760","1 atm = 760 mmHg = 760 Torr."],
+[1,"Il moto con accelerazione costante lungo una retta si chiama moto rettilineo uniformemente ______ .","accelerato","MRUA: v = v₀ + at."],
+[1,"Nel moto parabolico la componente orizzontale è un moto rettilineo ______ .","uniforme","In orizzontale non c'è accelerazione."],
+[2,"Il prodotto F·Δt si chiama ______ .","impulso","I = F·Δt = Δp."],
+[2,"Una leva con guadagno minore di 1 si dice ______ .","svantaggiosa","G = b<sub>m</sub>/b<sub>r</sub> &lt; 1."],
+[2,"Il prodotto braccio per forza, M = b·F, si chiama momento ______ .","torcente|meccanico|della forza","Si misura in N·m."],
+[2,"Il prodotto m·v si chiama quantità di ______ .","moto","p = m·v, vettore."],
+[2,"La grandezza I = m·r² si chiama momento d' ______ .","inerzia","È l'analogo rotazionale della massa."],
+[3,"La legge p = p₀ + d·g·h è la legge di ______ .","Stevino","Pressione idrostatica."],
+[3,"L'uguaglianza S₁v₁ = S₂v₂ è l'equazione di ______ .","continuità|continuita","La portata si conserva."],
+[3,"Nella legge di Poiseuille la portata dipende dalla ______ potenza del raggio.","quarta|4|4a","Q = πr⁴Δp/(8ηL)."],
+[3,"In regime laminare il profilo di velocità di un fluido viscoso in un tubo è ______ .","parabolico","v = v<sub>max</sub>(1 − r²/R²)."],
+[3,"La risalita di un liquido in un tubo molto sottile si chiama ______ .","capillarità|capillarita","h = 2γcosθ/(dgr)."],
+[3,"Un corpo immerso riceve una spinta pari al peso del fluido spostato: principio di ______ .","Archimede","S = d<sub>f</sub>·V<sub>imm</sub>·g."],
+[4,"Le onde sonore con frequenza superiore a 20 000 Hz si chiamano ______ .","ultrasuoni","Sotto 20 Hz: infrasuoni."],
+[4,"Nell'onda ______ le particelle oscillano parallelamente alla direzione di propagazione.","longitudinale|longitudinali","Esempio: il suono nell'aria."],
+[4,"Se l'intensità sonora aumenta di 10 volte, il livello sonoro aumenta di ______ dB.","10|dieci","10·log₁₀(10) = 10."],
+[4,"La variazione della frequenza percepita dovuta al moto di sorgente o osservatore è l'effetto ______ .","Doppler","f₀ = f<sub>s</sub>(v ± v₀)/(v ∓ v<sub>s</sub>)."],
+[4,"Il numero di oscillazioni compiute in un secondo si chiama ______ .","frequenza","Si misura in hertz: f = 1/T."],
+[4,"Nell'espressione s = A·cos(kx − ωt), la grandezza ω si chiama ______ .","pulsazione|frequenza angolare","ω = 2π/T."],
+[5,"Una trasformazione senza scambio di calore si dice ______ .","adiabatica","Q = 0, ΔU = −L."],
+[5,"Se ΔG = 0 il sistema è in ______ .","equilibrio","Né la reazione diretta né l'inversa sono favorite."],
+[5,"Una reazione con ΔH &gt; 0 si dice ______ .","endotermica","Assorbe calore dall'ambiente."],
+[5,"La funzione di stato H = U + pV si chiama ______ .","entalpia","ΔH = Q a pressione costante."],
+[5,"Nel rendimento di Carnot le temperature vanno espresse in ______ .","kelvin|k|gradi kelvin","η = 1 − T<sub>f</sub>/T<sub>c</sub> con T assolute."],
+[5,"Il calore scambiato in un passaggio di stato, a temperatura costante, si chiama calore ______ .","latente","Q = L·m."],
+[5,"Una trasformazione a volume costante si dice ______ .","isocora","L = 0."],
+[5,"La grandezza che misura il disordine di un sistema, ΔS = Q/T, si chiama ______ .","entropia","Si misura in J/K."],
+[6,"La resistenza elettrica si misura in ______ .","ohm","1 Ω = 1 V/A."],
+[6,"La capacità di un condensatore si misura in ______ .","farad","1 F = 1 C/V."],
+[6,"Il segno meno nella legge di Faraday-Neumann esprime la legge di ______ .","Lenz","La corrente indotta si oppone alla variazione del flusso."],
+[6,"Il flusso del campo magnetico si misura in ______ .","weber|wb","1 Wb = 1 T·m²."],
+[6,"Nella formula R = ρL/S, la grandezza ρ si chiama ______ .","resistività|resistivita","Dipende dal materiale; si misura in Ω·m."],
+[6,"In due resistenze collegate in ______ scorre la stessa corrente.","serie","In parallelo invece hanno la stessa d.d.p."],
+[7,"L'inverso della distanza focale, espressa in metri, si misura in ______ .","diottrie|diottria","P = 1/f."],
+[7,"Il tempo dopo cui metà dei nuclei è decaduta è il tempo di ______ .","dimezzamento","T<sub>½</sub> = τ·ln2."],
+[7,"Il rapporto c/v si chiama indice di ______ .","rifrazione","n = c/v ≥ 1."],
+[7,"L'unità SI dell'attività radioattiva è il ______ .","becquerel|bq","1 Bq = 1 decadimento/s."],
+[7,"Il rapporto I/I₀ tra intensità trasmessa e incidente si chiama ______ .","trasmittanza","T = I/I₀ = 10<sup>−A</sup>."],
+[7,"La legge A = ε·c·l è la legge di Lambert- ______ .","Beer","ε coefficiente di estinzione molare, c concentrazione, l cammino ottico."],
+[7,"Il quanto di luce, di energia E = h·f, si chiama ______ .","fotone","p = E/c = h/λ."]
+];
+
+/* ---------- Esercizi numerici generati (g = 10 m/s²) ---------- */
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const sq=Math.sqrt,PI=Math.PI;
+const GEN=[
+[1,()=>{const c=R([-40,0,10,20,25,30,37,100]),F=c*9/5+32;return{q:`Converti ${n(c)} °C in gradi Fahrenheit.`,ans:F,w:[c*5/9+32,c*9/5,c+32,(c-32)*5/9],unit:"°F",e:`°F = °C·9/5 + 32 = ${n(c)}·1,8 + 32 = ${n(F)} °F`}}],
+[1,()=>{const c=R([-73,-20,0,27,37,100,127]),K=c+273;return{q:`Converti ${n(c)} °C in kelvin.`,ans:K,w:[c-273,273-c,c+100,c*1.8+32],unit:"K",e:`K = °C + 273 = ${n(c)} + 273 = ${n(K)} K`}}],
+[1,()=>{const v=R([0,2,4,5,10]),a=R([1,2,3,4]),t=R([2,3,4,5,10]),s=v*t+a*t*t/2;return{q:`Un'auto ${v?`che viaggia a ${v} m/s`:"ferma"} accelera uniformemente con a = ${a} m/s². Quanta strada percorre in ${t} s?`,ans:s,w:[v*t+a*t*t,a*t*t,v*t+a*t/2,(v+a*t)*t],unit:"m",e:`s = v₀t + ½at² = ${v}·${t} + ½·${a}·${t}² = ${n(s)} m`}}],
+[1,()=>{const t=R([1,2,3,4,5,6]),h=5*t*t;return{q:`Un sasso viene lasciato cadere da fermo da ${h} m di altezza. Dopo quanto tempo tocca terra? (g = 10 m/s², niente attrito)`,ans:t,w:[sq(h/10),2*h/10,h/10,sq(h)],unit:"s",e:`t = √(2h/g) = √(2·${h}/10) = √${2*h/10} = ${t} s`}}],
+[1,()=>{const t=R([1,2,3,4,5,6]),h=5*t*t,v=10*t;return{q:`Un sasso viene lasciato cadere da fermo da ${h} m di altezza. Con che velocità tocca terra? (g = 10 m/s², niente attrito)`,ans:v,w:[sq(10*h),20*h,10*h,v/2],unit:"m/s",e:`v = √(2gh) = √(2·10·${h}) = √${20*h} = ${v} m/s`}}],
+[1,()=>{const v=R([5,10,15,20,30,40]),h=v*v/20;return{q:`Una palla viene lanciata verticalmente verso l'alto a ${v} m/s. Che altezza massima raggiunge? (g = 10 m/s²)`,ans:h,w:[v*v/10,v/20,v*v/2,v/2],unit:"m",e:`h = v₀²/(2g) = ${v*v}/20 = ${n(h)} m`}}],
+[1,()=>{const v=R([2,4,5,10,20]),r=R([1,2,4,5,10,20,50]),a=v*v/r;return{q:`Un corpo percorre una circonferenza di raggio ${r} m a velocità costante di ${v} m/s. Quanto vale l'accelerazione centripeta?`,ans:a,w:[v/r,v*v*r,v*r,v*v/(2*r)],unit:"m/s²",e:`a = v²/r = ${v*v}/${r} = ${n(a)} m/s²`}}],
+[1,()=>{const v=R([10,20,30,40]),t=v/10;return{q:`Un proiettile viene lanciato da terra a ${v} m/s con un angolo di 30° sull'orizzontale. Quanto dura il volo, se ricade alla stessa quota? (g = 10 m/s²)`,ans:t,w:[v/20,v*sq(3)/10,v*sq(3)/20,v/5],unit:"s",e:`v₀ᵧ = v₀·sin30° = ${n(v/2)} m/s; t = 2v₀ᵧ/g = ${v}/10 = ${n(t)} s`}}],
+[2,()=>{const m=R([2,4,5,10,50,70]),v=R([2,3,4,5,10]),K=m*v*v/2;return{q:`Un corpo di massa ${m} kg si muove a ${v} m/s. Qual è la sua energia cinetica?`,ans:K,w:[m*v*v,m*v/2,m*v,m*v*v/4],unit:"J",e:`K = ½mv² = ½·${m}·${v}² = ${n(K)} J`}}],
+[2,()=>{const m=R([1,2,5,60,70,80]),h=R([2,3,5,10,20]),U=10*m*h;return{q:`Un corpo di ${m} kg viene sollevato di ${h} m. Di quanto aumenta la sua energia potenziale gravitazionale? (g = 10 m/s²)`,ans:U,w:[m*h,100*m*h,5*m*h,m*h/10],unit:"J",e:`U = mgh = ${m}·10·${h} = ${n(U)} J`}}],
+[2,()=>{const k=R([100,200,400,500,1000]),x=R([2,5,10,20]),U=k*(x/100)**2/2;return{q:`Una molla con costante elastica k = ${k} N/m viene compressa di ${x} cm. Quanta energia potenziale elastica accumula?`,ans:U,w:[k*x*x/2,k*x/100,k*x/200,k*(x/100)**2],unit:"J",e:`Δx = ${x} cm = ${n(x/100)} m → U = ½kΔx² = ½·${k}·(${n(x/100)})² = ${n(U)} J. Attenzione a convertire i cm in metri.`}}],
+[2,()=>{const m=R([0.2,0.5,1,2]),dv=R([10,20,30]),dt=R([0.01,0.02,0.05,0.1]),F=m*dv/dt;return{q:`Una palla di ${n(m)} kg, inizialmente ferma, viene colpita e parte a ${dv} m/s. L'urto dura ${n(dt)} s. Quanto vale la forza media?`,ans:F,w:[m*dv*dt,m*dv,dv/dt,m*dv/(dt*10)],unit:"N",e:`F·Δt = Δp → F = mΔv/Δt = ${n(m)}·${dv}/${n(dt)} = ${n(F)} N`}}],
+[2,()=>{const Fr=R([60,120,300,600]),br=R([10,20,30]),bm=R([40,60,120]),Fm=Fr*br/bm;return{q:`Una leva è in equilibrio: la forza resistente vale ${Fr} N con braccio ${br} cm e il braccio della forza motrice è ${bm} cm. Quanto vale la forza motrice?`,ans:Fm,w:[Fr*bm/br,Fr,Fr*br,Fr/bm],unit:"N",e:`F<sub>m</sub>·b<sub>m</sub> = F<sub>r</sub>·b<sub>r</sub> → F<sub>m</sub> = ${Fr}·${br}/${bm} = ${n(Fm)} N (leva vantaggiosa: b<sub>m</sub> &gt; b<sub>r</sub>)`}}],
+[2,()=>{const a=R([1,2,3]),b=R([1,2,3]),v=R([6,12]),f=a*v/(a+b);return{q:`Un carrello di ${a} kg che viaggia a ${v} m/s urta un carrello fermo di ${b} kg e i due restano agganciati. Con che velocità si muovono dopo l'urto?`,ans:f,w:[v,v/2,a*v,a*v/b],unit:"m/s",e:`Si conserva la quantità di moto: m₁v₁ = (m₁+m₂)v → v = ${a}·${v}/${a+b} = ${n(f)} m/s`}}],
+[2,()=>{const a=R([1,2,3]),b=R([1,2,3,4]),d=R([2,4,6,12]),x=b*d/(a+b);return{q:`Una massa di ${a} kg si trova in x = 0 e una di ${b} kg in x = ${d} m. In che posizione si trova il centro di massa?`,ans:x,w:[a*d/(a+b),d/2,b*d/a,a*d/b],unit:"m",e:`x<sub>CM</sub> = (m₁x₁ + m₂x₂)/(m₁+m₂) = (${a}·0 + ${b}·${d})/${a+b} = ${n(x)} m`}}],
+[2,()=>{const I=R([0.5,2,4,10]),w=R([2,3,4,10]),K=I*w*w/2;return{q:`Un volano con momento d'inerzia ${n(I)} kg·m² ruota a ω = ${w} rad/s. Quanto vale la sua energia cinetica di rotazione?`,ans:K,w:[I*w*w,I*w/2,I*w,I*I*w/2],unit:"J",e:`K = ½Iω² = ½·${n(I)}·${w}² = ${n(K)} J`}}],
+[2,()=>{const F=R([10,20,50,100]),s=R([2,4,5,10]),L=F*s/2;return{q:`Una forza di ${F} N trascina una cassa per ${s} m formando un angolo di 60° con lo spostamento. Quanto lavoro compie?`,ans:L,w:[F*s,F*s*sq(3)/2,F/s,2*F*s],unit:"J",e:`L = F·s·cos60° = ${F}·${s}·½ = ${n(L)} J`}}],
+[3,()=>{const h=R([5,10,15,20,30,40]),p=1e5+1e4*h;return{q:`Qual è la pressione assoluta a ${h} m di profondità in acqua? (d = 1000 kg/m³, g = 10 m/s², p₀ = 1,0·10<sup>5</sup> Pa)`,ans:p,w:[1e4*h,1e5+1e3*h,1e5*(1+h),2e5+1e4*h],unit:"Pa",e:`p = p₀ + dgh = 10<sup>5</sup> + 1000·10·${h} = ${n(p)} Pa`}}],
+[3,()=>{const [a,b]=R([[4,2],[6,3],[6,2],[3,1],[2,1]]),v=R([1,2,3]),v2=v*(a/b)**2;return{q:`Un fluido ideale scorre a ${v} m/s in un tubo di raggio ${a} cm, che poi si restringe a un raggio di ${b} cm. Che velocità ha nel tratto stretto?`,ans:v2,w:[v*a/b,v*b/a,v*(b/a)**2,v*(a/b)**4],unit:"m/s",e:`S₁v₁ = S₂v₂ → v₂ = v₁·(r₁/r₂)² = ${v}·(${a}/${b})² = ${n(v2)} m/s`}}],
+[3,()=>{const k=R([2,3]);return{q:`Il raggio di un'arteriola si riduce a 1/${k} del valore iniziale (stessa Δp, viscosità e lunghezza). Di quante volte si riduce la portata?`,ans:k**4,w:[k,k*k,k**3,2*k],unit:"",e:`Poiseuille: Q ∝ r⁴, quindi la portata si riduce di ${k}⁴ = ${k**4} volte.`}}],
+[3,()=>{const V=R([1,2,5,10,20]),S=10*V;return{q:`Un oggetto di volume ${V} L è completamente immerso in acqua (d = 1000 kg/m³, g = 10 m/s²). Quanto vale la spinta di Archimede?`,ans:S,w:[V,1e4*V,100*V,1000*V],unit:"N",e:`V = ${V} L = ${n(V/1000)} m³ → S = d·V·g = 1000·${n(V/1000)}·10 = ${n(S)} N`}}],
+[3,()=>{const F1=R([10,20,50,100]),S1=R([2,5,10]),S2=R([100,200,500,1000]),F2=F1*S2/S1;return{q:`In un torchio idraulico si applica una forza di ${F1} N sul pistone piccolo (${S1} cm²). Che forza si ottiene sul pistone grande (${S2} cm²)?`,ans:F2,w:[F1*S1/S2,F1,F1*S2,F1*sq(S2/S1)],unit:"N",e:`Pascal: F₁/S₁ = F₂/S₂ → F₂ = ${F1}·${S2}/${S1} = ${n(F2)} N`}}],
+[3,()=>{const d=R([0.6,0.75,0.8,0.9,0.92]),p=100*d;return{q:`Un blocco di densità ${n(d)} g/cm³ galleggia in acqua. Che percentuale del suo volume è immersa?`,ans:p,w:[100*(1-d),100/d,50,100],unit:"%",e:`V<sub>imm</sub>/V = d<sub>corpo</sub>/d<sub>acqua</sub> = ${n(d)}/1 → ${n(p)}%`}}],
+[3,()=>{const r=R([0.1,0.5,1,2]),b=Math.random()<.5,g=b?0.03:0.07,f=b?4:2,p=f*g/(r/1000);return{q:`Qual è la sovrapressione all'interno di ${b?"una bolla di sapone":"una goccia d'acqua"} di raggio ${n(r)} mm? (γ = ${n(g)} N/m)`,ans:p,w:[(6-f)*g/(r/1000),g/(r/1000),f*g/r,f*g*r/1000],unit:"Pa",e:`Laplace: Δp = ${f}γ/r ${b?"(due superfici)":"(una superficie)"} = ${f}·${n(g)}/${n(r/1000)} = ${n(p)} Pa`}}],
+[3,()=>{const S=R([2,3,4,5]),v=R([20,25,30,50]),Q=S*v;return{q:`Il sangue scorre in un vaso di sezione ${S} cm² con velocità media di ${v} cm/s. Quanto vale la portata in cm³/s?`,ans:Q,w:[Q/100,S/v,Q*100,v/S],unit:"cm³/s",e:`Q = S·v = ${S}·${v} = ${Q} cm³/s`}}],
+[4,()=>{const f=R([170,340,680,850,1700,3400]),l=340/f;return{q:`Un suono di frequenza ${f} Hz si propaga nell'aria a 340 m/s. Qual è la sua lunghezza d'onda?`,ans:l,w:[f/340,340*f,680/f,170/f],unit:"m",e:`λ = v/f = 340/${f} = ${n(l)} m`}}],
+[4,()=>{const k=R([1,2,3,4,6]);return{q:`L'intensità di un suono aumenta di un fattore 10<sup>${k}</sup>. Di quanti decibel aumenta il livello sonoro?`,ans:10*k,w:[k,10**k,20*k,5*k],unit:"dB",e:`ΔL = 10·log₁₀(10<sup>${k}</sup>) = 10·${k} = ${10*k} dB`}}],
+[4,()=>{const k=R([2,4,6,8]),L=10*(12-k);return{q:`Un suono ha intensità 10<sup>−${k}</sup> W/m². Qual è il suo livello sonoro? (I₀ = 10<sup>−12</sup> W/m²)`,ans:L,w:[10*k,12-k,10*(12+k),120],unit:"dB",e:`L = 10·log₁₀(10<sup>−${k}</sup>/10<sup>−12</sup>) = 10·${12-k} = ${L} dB`}}],
+[4,()=>{const I=R([16,36,72,144]),k=R([2,3]),J=I/k/k;return{q:`A 1 m da una sorgente sonora isotropa l'intensità è ${I} mW/m². Quanto vale a ${k} m?`,ans:J,w:[I/k,I*k*k,I*k,I/(2*k)],unit:"mW/m²",e:`I ∝ 1/r² → I = ${I}/${k}² = ${n(J)} mW/m²`}}],
+[4,()=>{const [T,m]=R([[100,0.01],[40,0.1],[90,0.1],[160,0.4],[250,0.1]]),v=sq(T/m);return{q:`Una corda con densità lineare μ = ${n(m)} kg/m è tesa con una forza T = ${T} N. Con che velocità si propagano le onde trasversali?`,ans:v,w:[T/m,sq(m/T),T*m,sq(T)],unit:"m/s",e:`v = √(T/μ) = √(${T}/${n(m)}) = ${n(v)} m/s`}}],
+[4,()=>{const vo=R([17,34,68]),fs=R([500,1000]),f=fs*(340+vo)/340;return{q:`Un osservatore si avvicina a ${vo} m/s a una sorgente ferma che emette a ${fs} Hz. Che frequenza percepisce? (v<sub>suono</sub> = 340 m/s)`,ans:f,tol:.004,w:[fs*(340-vo)/340,fs*340/(340-vo),fs,fs*340/(340+vo)],unit:"Hz",e:`f₀ = f<sub>s</sub>·(v + v₀)/v = ${fs}·${340+vo}/340 = ${n(f)} Hz`}}],
+[4,()=>{const f=R([2,5,10,50]),w=2*PI*f;return{q:`Un'onda ha frequenza ${f} Hz. Quanto vale la sua pulsazione ω?`,ans:w,tol:.01,w:[f/(2*PI),2*PI/f,PI*f,f],unit:"rad/s",e:`ω = 2πf = ${2*f}π ≈ ${n(w)} rad/s`}}],
+[5,()=>{const m=R([100,200,250,500,1000]),t=R([10,20,40,50]),Q=m*t/1000;return{q:`Quanto calore serve per scaldare ${m} g di acqua di ${t} °C? Rispondi in kcal (c = 1 cal/(g·°C)).`,ans:Q,w:[m*t,m*t/100,m*t*4.184/1000,m/t],unit:"kcal",e:`Q = c·m·ΔT = 1·${m}·${t} = ${m*t} cal = ${n(Q)} kcal`}}],
+[5,()=>{const a=R([100,200,300]),b=R([100,200,300]),T1=R([10,20]),T2=R([50,60,80]),T=(a*T1+b*T2)/(a+b);return{q:`Si mescolano ${a} g di acqua a ${T1} °C con ${b} g di acqua a ${T2} °C (sistema isolato). Qual è la temperatura finale?`,ans:T,w:[(T1+T2)/2,(a*T2+b*T1)/(a+b),T2-T1,T1+T2],unit:"°C",e:`Q<sub>ass</sub> = Q<sub>ced</sub> → T = (m₁T₁ + m₂T₂)/(m₁+m₂) = (${a}·${T1} + ${b}·${T2})/${a+b} = ${n(T)} °C`}}],
+[5,()=>{const [Tc,Tf]=R([[400,300],[500,300],[600,300],[800,200],[600,400],[1000,250]]),e=100*(1-Tf/Tc);return{q:`Una macchina di Carnot lavora tra ${Tc-273} °C e ${Tf-273} °C. Qual è il suo rendimento?`,ans:e,w:[100*(1-(Tf-273)/(Tc-273)),100*Tf/Tc,100*(Tc-Tf)/Tf,e/2],unit:"%",e:`Prima in kelvin: T<sub>c</sub> = ${Tc} K, T<sub>f</sub> = ${Tf} K → η = 1 − ${Tf}/${Tc} = ${n(e)}%`}}],
+[5,()=>{const Q=R([500,800,1000,1200]),L=R([200,300,400]);return{q:`Un gas assorbe ${Q} J di calore e compie ${L} J di lavoro sull'ambiente. Quanto vale la variazione della sua energia interna?`,ans:Q-L,w:[Q+L,L-Q,Q,-Q-L],unit:"J",e:`ΔU = Q − L = ${Q} − ${L} = ${Q-L} J`}}],
+[5,()=>{const p=R([1e5,2e5,3e5]),V=R([2,3,5,10]),L=p*V/1000;return{q:`Un gas si espande alla pressione costante di ${n(p)} Pa e il suo volume aumenta di ${V} L. Quanto lavoro compie?`,ans:L,w:[p*V,p*V/1e6,p*V/100,p/V],unit:"J",e:`ΔV = ${V} L = ${n(V/1000)} m³ → L = pΔV = ${n(p)}·${n(V/1000)} = ${n(L)} J`}}],
+[5,()=>{const Qa=R([1000,2000,4000,5000]),f=R([0.5,0.6,0.75,0.8]),Qc=Qa*f,e=100*(1-f);return{q:`Una macchina termica in ogni ciclo assorbe ${Qa} J e cede ${n(Qc)} J alla sorgente fredda. Qual è il suo rendimento?`,ans:e,w:[100*f,100*(Qa-Qc)/Qc,100*(Qa+Qc)/Qa,100*Qc/(Qa+Qc)],unit:"%",e:`η = (Q<sub>ass</sub> − Q<sub>ced</sub>)/Q<sub>ass</sub> = ${n(Qa-Qc)}/${Qa} = ${n(e)}%`}}],
+[5,()=>{const H=R([20,30,40,50,60]),S=R([100,200]),T=H*1000/S;return{q:`Una reazione ha ΔH = +${H} kJ/mol e ΔS = +${S} J/(mol·K). Sopra quale temperatura diventa spontanea?`,ans:T,w:[H/S,T-273,T+273,H*S],unit:"K",e:`ΔG &lt; 0 quando T &gt; ΔH/ΔS = ${H*1000}/${S} = ${n(T)} K (attenzione: kJ → J)`}}],
+[5,()=>{const Q=R([546,1092,2730]),S=Q/273;return{q:`Del ghiaccio fonde a 0 °C assorbendo ${Q} J di calore. Quanto vale la sua variazione di entropia?`,ans:S,w:[Q*273,Q/373,273/Q,Q/27.3],unit:"J/K",e:`ΔS = Q/T con T in kelvin: ${Q}/273 = ${n(S)} J/K`}}],
+[6,()=>{const a=R([1,2,3]),k=R([2,3]),F=36*a/(k*k);return{q:`Due cariche si respingono con una forza di 36 N. Se ${a>1?`una delle due cariche viene moltiplicata per ${a} e `:""}la distanza viene moltiplicata per ${k}, quanto vale la nuova forza?`,ans:F,w:[36*a/k,36*a*k*k,36*a*a/(k*k),36*a*k],unit:"N",e:`F ∝ q₁q₂/r² → F = 36·${a}/${k}² = ${n(F)} N`}}],
+[6,()=>{const V=R([6,9,12,24,220]),r=R([2,3,4,6,10]),I=V/r;return{q:`Ai capi di una resistenza di ${r} Ω è applicata una tensione di ${V} V. Che corrente la attraversa?`,ans:I,w:[V*r,r/V,V/(2*r),V*V/r],unit:"A",e:`I = ΔV/R = ${V}/${r} = ${n(I)} A`}}],
+[6,()=>{const V=R([10,12,20,220]),r=R([2,4,10,100]),P=V*V/r;return{q:`Una resistenza di ${r} Ω è collegata a una tensione di ${V} V. Che potenza dissipa?`,ans:P,w:[V/r,V*r,V*V*r,V*V/(2*r)],unit:"W",e:`P = ΔV²/R = ${V}²/${r} = ${n(P)} W`}}],
+[6,()=>{const I=R([0.5,2,3,5]),t=R([10,30,60,120]),Q=I*t;return{q:`Una corrente di ${n(I)} A scorre in un filo per ${t} s. Quanta carica attraversa una sezione del filo?`,ans:Q,w:[I/t,t/I,Q*60,Q/1000],unit:"C",e:`ΔQ = I·Δt = ${n(I)}·${t} = ${n(Q)} C`}}],
+[6,()=>{const Cf=R([2,10,20,100]),V=R([10,100,200]),U=Cf*1e-6*V*V/2;return{q:`Un condensatore da ${Cf} μF è caricato a ${V} V. Quanta energia immagazzina?`,ans:U,w:[Cf*1e-6*V*V,Cf*1e-6*V/2,Cf*V*V/2,Cf*1e-6*V],unit:"J",e:`U = ½CΔV² = ½·${Cf}·10<sup>−6</sup>·${V}² = ${n(U)} J`}}],
+[6,()=>{const I=R([2,5,10,20]),r=R([1,2,5,10]),B=2e-7*I/(r/100);return{q:`Un filo rettilineo è percorso da ${I} A. Quanto vale il campo magnetico a ${r} cm dal filo? (μ₀ = 4π·10<sup>−7</sup> T·m/A)`,ans:B,w:[2e-7*I/r,4*PI*1e-7*I/(r/100),2e-7*I*r/100,1e-7*I/(r/100)],unit:"T",e:`B = μ₀I/(2πr) = 2·10<sup>−7</sup>·${I}/${n(r/100)} = ${n(B)} T`}}],
+[6,()=>{const B=R([0.1,0.2,0.5,1]),L=R([0.2,0.5,1]),v=R([2,5,10]),f=B*L*v;return{q:`Una sbarretta lunga ${n(L)} m si muove a ${v} m/s perpendicolarmente a un campo magnetico di ${n(B)} T. Quanto vale la f.e.m. indotta?`,ans:f,w:[B*L/v,B*v/L,f*v,L*v/B],unit:"V",e:`fem = B·L·v = ${n(B)}·${n(L)}·${v} = ${n(f)} V`}}],
+[6,()=>{const [a,b]=R([[2,2],[3,6],[4,4],[6,12],[10,10],[20,30]]),p=a*b/(a+b);return{q:`Due resistenze da ${a} Ω e ${b} Ω sono collegate in parallelo. Quanto vale la resistenza equivalente?`,ans:p,w:[a+b,(a+b)/2,a*b,1/(a+b)],unit:"Ω",e:`R<sub>eq</sub> = R₁R₂/(R₁+R₂) = ${a*b}/${a+b} = ${n(p)} Ω`}}],
+[6,()=>{const V=R([100,1000,5000,10000]),K=1.6e-19*V;return{q:`Un elettrone parte da fermo ed è accelerato da una d.d.p. di ${V} V. Quanta energia cinetica acquista, in joule? (e = 1,6·10<sup>−19</sup> C)`,ans:K,w:[V/1.6e-19,1.6e-19/V,9.1e-31*V,1.6e-19*V*V],unit:"J",e:`K = e·ΔV = ${V} eV = 1,6·10<sup>−19</sup>·${V} = ${n(K)} J`}}],
+[6,()=>{const V=R([12,100,200]),d=R([1,2,5]),E=V/(d/1000);return{q:`Tra due armature parallele distanti ${d} mm c'è una d.d.p. di ${V} V. Quanto vale il campo elettrico (uniforme)?`,ans:E,w:[V/d,V*d,V*d/1000,V/(d/100)],unit:"V/m",e:`E = ΔV/d = ${V}/${n(d/1000)} = ${n(E)} V/m`}}],
+[7,()=>{const k=R([1,2,3,4,5]),T=R([2,5,6,8]),N0=R([800,1600,3200,6400]),N=N0/2**k;return{q:`Un campione contiene ${N0} nuclei di un isotopo con tempo di dimezzamento di ${T} giorni. Quanti nuclei restano dopo ${k*T} giorni?`,ans:N,w:[N0/(2*k),N0/k,N0/2**(k+1),N0/2**(k-1)],unit:"",e:`${k*T}/${T} = ${k} dimezzamenti → N = ${N0}/2<sup>${k}</sup> = ${n(N)}`}}],
+[7,()=>{const T=R([10,1,0.1]),A=-Math.log10(T/100);return{q:`Una soluzione trasmette il ${n(T)}% della luce incidente. Quanto vale la sua assorbanza?`,ans:A,w:[-Math.log(T/100),T/100,1-T/100,100/T],unit:"",e:`A = −log₁₀T = −log₁₀(${n(T/100)}) = ${n(A)}`}}],
+[7,()=>{const A=R([1,2,3]),T=100*10**-A;return{q:`Un campione ha assorbanza A = ${A}. Che percentuale della luce incidente trasmette?`,ans:T,w:[100*Math.exp(-A),100-10*A,100*10**(-A-1),100*10**(1-A)],unit:"%",e:`T = 10<sup>−A</sup> = 10<sup>−${A}</sup> = ${n(T)}%`}}],
+[7,()=>{const e=R([100,200,500,1000]),c=R([1e-3,2e-3,5e-4]),l=R([1,2]),A=e*c*l;return{q:`Una soluzione con ε = ${e} L/(mol·cm) e concentrazione ${n(c)} mol/L è posta in una cuvetta di ${l} cm. Quanto vale l'assorbanza?`,ans:A,w:[e*c/(2*l),A*10,e/(c*l),c*l/e],unit:"",e:`A = ε·c·l = ${e}·${n(c)}·${l} = ${n(A)}`}}],
+[7,()=>{const k=R([1.2,1.25,1.5,2]),v=3e8/k;return{q:`Quanto vale la velocità della luce in un mezzo con indice di rifrazione n = ${n(k)}? (c = 3·10<sup>8</sup> m/s)`,ans:v,w:[3e8*k,3e8/(k*k),3e8,3e8*(k-1)],unit:"m/s",e:`v = c/n = 3·10<sup>8</sup>/${n(k)} = ${n(v)} m/s`}}],
+[7,()=>{const [f,p]=R([[10,20],[10,15],[20,30],[5,10],[10,30],[20,60]]),q=1/(1/f-1/p);return{q:`Un oggetto è a ${p} cm da una lente convergente con distanza focale ${f} cm. A che distanza dalla lente si forma l'immagine?`,ans:q,w:[1/(1/f+1/p),p-f,p+f,f*p/10],unit:"cm",e:`1/q = 1/f − 1/p = 1/${f} − 1/${p} → q = ${n(q)} cm`}}],
+[7,()=>{const f=R([10,20,25,40,50,200]),D=100/f;return{q:`Una lente ha distanza focale di ${f} cm. Qual è il suo potere diottrico?`,ans:D,w:[f/100,f,1/f,10/f],unit:"D",e:`P = 1/f con f in metri = 1/${n(f/100)} = ${n(D)} D`}}],
+[7,()=>{const l=R([200,250,400,500]),E=2e-25/(l*1e-9);return{q:`Quanta energia ha un fotone con λ = ${l} nm? (usa h·c ≈ 2,0·10<sup>−25</sup> J·m)`,ans:E,w:[2e-25*l*1e-9,2e-25/l,2e-25/(l*1e-6),E*1e3],unit:"J",e:`E = hc/λ = 2·10<sup>−25</sup>/(${l}·10<sup>−9</sup>) = ${n(E)} J`}}],
+[7,()=>{const l=R([400,500,600]),L=R([1,2]),d=R([0.1,0.2,0.5]),y=l*1e-9*L/(d*1e-3)*1000;return{q:`Esperimento di Young: λ = ${l} nm, fenditure distanti ${n(d)} mm, schermo a ${L} m. Quanto distano due frange chiare consecutive, in mm?`,ans:y,w:[y*10,y/10,y/2,y*1000],unit:"mm",e:`Δy = λL/d = ${l}·10<sup>−9</sup>·${L}/(${n(d)}·10<sup>−3</sup>) m = ${n(y)} mm`}}],
+[7,()=>{const s=R([["1",60,"√3",30,"1·(√3/2)/√3 = 1/2"],["1",45,"√2",30,"1·(√2/2)/√2 = 1/2"],["√2",30,"1",45,"√2·(1/2)/1 = √2/2"],["√3",30,"1",60,"√3·(1/2)/1 = √3/2"]]);return{q:`Un raggio di luce passa da un mezzo con n = ${s[0]} a un mezzo con n = ${s[2]}, con angolo di incidenza di ${s[1]}°. Quanto vale l'angolo di rifrazione?`,ans:s[3],w:[s[1],90-s[3],0,45,60,30,15,90],unit:"°",e:`n₁·sinθ₁ = n₂·sinθ₂ → sinθ₂ = ${s[4]} → θ₂ = ${s[3]}°`}}],
+[7,()=>{const t=R([10,20,100]),T=t*Math.LN2;return{q:`Un isotopo ha vita media τ = ${t} minuti. Qual è il suo tempo di dimezzamento? (ln2 ≈ 0,69)`,ans:T,w:[t/2,2*t,t/Math.LN2,t],unit:"min",e:`T<sub>½</sub> = τ·ln2 = ${t}·0,69 ≈ ${n(T)} min`}}]
+];
+
+/* ---------- Flashcard formule: [unità, nome, formula, nota] ---------- */
+const F=[
+[1,"Conversioni di pressione","1 atm = 760 mmHg = 760 Torr ≈ 1,01·10<sup>5</sup> Pa ≈ 1,01 bar",""],
+[1,"Conversioni di energia","1 kcal = 4184 J<br>1 eV = 1,6·10<sup>−19</sup> J",""],
+[1,"Conversioni di temperatura","K = °C + 273<br>°F = °C·9/5 + 32",""],
+[1,"Litro","1 L = 1 dm³ = 10<sup>−3</sup> m³",""],
+[1,"MRU: legge oraria","s = s₀ + v·t","v = Δs/Δt costante"],
+[1,"MRUA: legge oraria","s = s₀ + v₀t + ½at²","nei tuoi appunti c'è g: vale a in generale, g solo in caduta libera"],
+[1,"MRUA: velocità","v = v₀ + a·t",""],
+[1,"MRUA senza il tempo","Δs = (v² − v₀²)/(2a)",""],
+[1,"Moto parabolico","x = x₀ + v₀ₓt<br>y = y₀ + v₀ᵧt − ½gt²","orizzontale MRU, verticale MRUA"],
+[1,"Tempo di volo","t = 2v₀ᵧ/g",""],
+[1,"Altezza massima","h = v₀ᵧ²/(2g)",""],
+[1,"Gittata","x = 2v₀ₓv₀ᵧ/g","massima a 45°"],
+[1,"Caduta libera","t = √(2h/g)<br>v = √(2gh)",""],
+[1,"Moto circolare uniforme","v = 2πr/T<br>ω = 2π/T","v = ω·r"],
+[1,"Accelerazione centripeta","a = v²/r = ω²r",""],
+[2,"Energia potenziale gravitazionale","U = m·g·h",""],
+[2,"Energia potenziale elastica","U = ½kΔx²",""],
+[2,"Energia cinetica","K = ½mv² (traslazione)<br>K = ½Iω² (rotazione)",""],
+[2,"Quantità di moto","p = m·v","vettore, kg·m/s"],
+[2,"Teorema dell'impulso","I = F·Δt = Δp","N·s"],
+[2,"Centro di massa","x<sub>CM</sub> = (x₁m₁ + x₂m₂)/(m₁ + m₂)",""],
+[2,"Momento d'inerzia","I = m·r²",""],
+[2,"Momento torcente","M = b·F","b = braccio"],
+[2,"Leva in equilibrio","F<sub>m</sub>·b<sub>m</sub> = F<sub>r</sub>·b<sub>r</sub>",""],
+[2,"Guadagno di una leva","G = F<sub>r</sub>/F<sub>m</sub> = b<sub>m</sub>/b<sub>r</sub>","&gt; 1 vantaggiosa, &lt; 1 svantaggiosa"],
+[2,"Seno, coseno, tangente","30°: √3/2 · 1/2 · √3/3<br>45°: √2/2 · √2/2 · 1<br>60°: 1/2 · √3/2 · √3","nell'ordine cos · sin · tan"],
+[3,"Densità","d = m/V",""],
+[3,"Pressione","p = F<sub>⊥</sub>/S","Pa = N/m²"],
+[3,"Legge di Stevino","p = p₀ + d·g·h",""],
+[3,"Principio di Pascal","F₁/S₁ = F₂/S₂",""],
+[3,"Spinta di Archimede","S<sub>A</sub> = d<sub>f</sub>·V<sub>imm</sub>·g",""],
+[3,"Manometro","p<sub>ass</sub> = p<sub>atm</sub> ± Δp",""],
+[3,"Portata","Q = V/Δt = S·v",""],
+[3,"Continuità","S₁v₁ = S₂v₂",""],
+[3,"Bernoulli","p + d·g·h + ½d·v² = costante","nei tuoi appunti l'ultimo termine a destra va letto ½dv<sub>f</sub>²"],
+[3,"Profilo di velocità (fluido reale)","v = v<sub>max</sub>(1 − r²/R²)",""],
+[3,"Poiseuille","Q = π·r⁴·(p<sub>i</sub> − p<sub>f</sub>)/(8ηL)","negli appunti manca π"],
+[3,"Resistenza idrodinamica","R = Δp/Q = 8ηL/(πr⁴)",""],
+[3,"Tensione superficiale","γ = F/L = E/A","N/m"],
+[3,"Capillarità (Jurin)","h = 2γ·cosθ/(d·g·r)",""],
+[3,"Young-Laplace","Δp = 2γ/r (goccia)<br>Δp = 4γ/r (bolla)",""],
+[4,"Onda armonica","s(x,t) = A·cos(kx − ωt + φ₀)",""],
+[4,"Pulsazione e numero d'onda","ω = 2π/T<br>k = 2π/λ",""],
+[4,"Velocità di un'onda","v = λ·f = ω/k",""],
+[4,"Onda su una corda (trasversale)","v = √(T/μ)","oscillazione ⊥ alla propagazione"],
+[4,"Onda longitudinale","v = √(B/d)","oscillazione // alla propagazione"],
+[4,"Energia di un'onda","E = ½μω²A²λ",""],
+[4,"Potenza di un'onda","P = E/T = ½μω²A²v",""],
+[4,"Intensità","I = P/A<br>sorgente isotropa: A = 4πr²",""],
+[4,"Livello sonoro","L = 10·log₁₀(I/I₀)","I₀ = 10<sup>−12</sup> W/m²"],
+[4,"Effetto Doppler","f₀ = f<sub>s</sub>·(v ± v₀)/(v ∓ v<sub>s</sub>)","segni superiori quando si avvicinano"],
+[4,"Campo udibile","20 Hz &lt; f &lt; 20 000 Hz","sotto: infrasuoni · sopra: ultrasuoni"],
+[5,"Calore","Q = c·m·ΔT (solidi, liquidi)<br>Q = c·n·ΔT (gas, c molare)",""],
+[5,"Calore latente","Q = L·m","temperatura costante"],
+[5,"Primo principio","ΔU = Q − L",""],
+[5,"Lavoro a pressione costante","L = p·ΔV",""],
+[5,"Entalpia","H = U + pV<br>ΔH = ΔU + pΔV","ΔH &lt; 0 esotermico · ΔH &gt; 0 endotermico"],
+[5,"Entropia","ΔS = Q/T","&gt; 0 irreversibile · = 0 reversibile"],
+[5,"Energia libera di Gibbs","ΔG = ΔH − TΔS","&lt; 0 spontaneo · &gt; 0 non spontaneo · = 0 equilibrio"],
+[5,"Energia libera di Helmholtz","A = U − TS",""],
+[5,"Equilibrio termico","Q<sub>ass</sub> = Q<sub>ced</sub>",""],
+[5,"Rendimento","η = L/Q<sub>ass</sub> = (Q<sub>ass</sub> − Q<sub>ced</sub>)/Q<sub>ass</sub>",""],
+[5,"Rendimento di Carnot","η = 1 − T<sub>f</sub>/T<sub>c</sub>","temperature in kelvin"],
+[6,"Legge di Coulomb","F = k₀·Q·q/r²","k₀ = 1/(4πε₀) ≈ 9·10<sup>9</sup> N·m²/C²"],
+[6,"Campo elettrico","E = F/q = k₀Q/r²",""],
+[6,"Energia potenziale elettrica","U = k₀·Q·q/r",""],
+[6,"Potenziale","V = k₀Q/r<br>ΔV = ΔU/q","campo uniforme: ΔV = E·d"],
+[6,"Corrente","I = ΔQ/Δt","A = C/s"],
+[6,"Leggi di Ohm","ΔV = R·I<br>R = ρ·L/S",""],
+[6,"Lavoro elettrico","L = Δq·ΔV = I·Δt·ΔV",""],
+[6,"Potenza elettrica","P = I·ΔV = I²R = ΔV²/R",""],
+[6,"Resistenze in serie e parallelo","serie: R = R₁ + R₂<br>parallelo: 1/R = 1/R₁ + 1/R₂",""],
+[6,"Capacità","C = Q/ΔV = ε₀ε<sub>r</sub>·A/d",""],
+[6,"Energia del condensatore","U = ½QΔV = ½CΔV² = Q²/(2C)",""],
+[6,"Campo di un filo rettilineo","B = μ₀I/(2πr)","μ₀ = 4π·10<sup>−7</sup> T·m/A"],
+[6,"Forza magnetica","F = q·v·B·sinα<br>F = I·L·B·sinα",""],
+[6,"Flusso magnetico","Φ = B·A·cosα","weber"],
+[6,"Faraday-Neumann-Lenz","fem = −ΔΦ/Δt","sbarretta in moto: fem = B·L·v"],
+[7,"Onde elettromagnetiche","v = λ·f = 1/√(με)","nel vuoto c = 1/√(μ₀ε₀)"],
+[7,"Energia del fotone","E = h·f = h·c/λ","h ≈ 6,63·10<sup>−34</sup> J·s"],
+[7,"Quantità di moto del fotone","p = E/c = h/λ",""],
+[7,"Lambert-Beer","A = ε·c·l","soluzioni diluite"],
+[7,"Assorbanza e trasmittanza","A = −log₁₀T<br>T = I/I₀ = 10<sup>−A</sup>",""],
+[7,"Decadimento radioattivo","N = N₀·e<sup>−t/τ</sup>","τ = 1/λ"],
+[7,"Attività","A = A₀·e<sup>−t/τ</sup> = N/τ","becquerel"],
+[7,"Tempo di dimezzamento","T<sub>½</sub> = τ·ln2",""],
+[7,"Indice di rifrazione","n = c/v<br>n<sub>AB</sub> = n<sub>A</sub>/n<sub>B</sub> = v<sub>B</sub>/v<sub>A</sub>",""],
+[7,"Legge di Snell","n₁·sinθ₁ = n₂·sinθ₂",""],
+[7,"Esperimento di Young","Δy = λL/d<br>d·sinθ = m·λ",""],
+[7,"Lenti sottili","1/f = 1/p + 1/q","potere diottrico P = 1/f (diottrie)"]
+];
+
+/* ---------- Correzioni ai fogli ---------- */
+const NOTES=[
+[1,"Peso tra le grandezze intensive","Il peso è estensivo (P = m·g cresce con la massa) e vettoriale."],
+[1,"MRUA: s = s₀ + v₀t + ½gt²","In generale s = s₀ + v₀t + ½at². Si usa g solo per la caduta libera."],
+[2,"Quantità di moto Q = m·v·sinα, impulso I = F·Δt·sinα","Q = m·v (vettore) e I = F·Δt, senza seno. Il teorema dell'impulso è I = ΔQ, non I = Q."],
+[3,"Bernoulli: … = p<sub>f</sub> + dgh<sub>f</sub> + ½dgh<sub>f</sub>","L'ultimo termine è ½d·v<sub>f</sub>²."],
+[3,"Poiseuille: Q = r⁴(p<sub>i</sub> − p<sub>f</sub>)/(8μL)","Manca π: Q = π·r⁴·(p<sub>i</sub> − p<sub>f</sub>)/(8ηL)."],
+[4,"Onda trasversale «// dir. propagazione», longitudinale «⊥»","È il contrario: trasversale oscilla ⊥ alla propagazione, longitudinale //."],
+[5,"ΔH &lt; 0: processo esotermico (spontaneo)","Esotermico sì, spontaneo non per forza: decide ΔG = ΔH − TΔS."],
+[5,"Entalpia H = U + pΔV","H = U + pV; a pressione costante ΔH = ΔU + pΔV."],
+[5,"A = U − TΔS","La definizione è A = U − TS (e ΔA = ΔU − TΔS a T costante)."],
+[5,"ΔS &gt; 0 processo irreversibile","Vale per l'universo o un sistema isolato; un sistema aperto può avere ΔS &lt; 0 anche in un processo spontaneo."],
+[6,"k₀ = 1/(4π·10<sup>−7</sup>·ε₀)","k₀ = 1/(4πε₀) ≈ 9·10<sup>9</sup> N·m²/C². Il 10<sup>−7</sup> appartiene a μ₀ = 4π·10<sup>−7</sup> T·m/A."],
+[6,"ΔV = E·Δs","Vale solo in un campo uniforme (e con il segno meno se ti sposti nel verso del campo)."]
+];
+
+/* ---------- utilità ---------- */
+const KEY="fisica-sf-v1";
+const app=document.getElementById("app");
+function num(v){return String(v).replace("-","−").replace(".",",")}
+function n(x){if(typeof x!=="number"||!isFinite(x))return"—";if(x===0)return"0";const a=Math.abs(x);if(a>=1e5||a<1e-2){let e=Math.floor(Math.log10(a));let m=+(x/10**e).toPrecision(3);if(Math.abs(m)>=10){m=+(m/10).toPrecision(3);e++}return(m===1?"":num(m)+"·")+"10<sup>"+num(e)+"</sup>"}return num(a>=1000?Math.round(x*10)/10:+x.toPrecision(4))}
+function withU(v,u){return n(v)+(u?(u==="%"||u==="°"?"":" ")+u:"")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/,/g,".").replace(/[^a-z0-9./]/g,"")}
+function parseNum(s){s=String(s).trim().replace(/\s+/g,"").replace(/[−–]/g,"-").replace(/,/g,".");s=s.replace(/[a-zA-Zµμ%°Ω/²³]+$/,"");if(!s)return NaN;const m=s.match(/^([-+]?\d*\.?\d+)?(?:[*x×·]?10\^\(?([-+]?\d+)\)?)?$/);if(m&&(m[1]!==undefined||m[2]!==undefined))return(m[1]!==undefined?parseFloat(m[1]):1)*(m[2]!==undefined?10**(+m[2]):1);const x=Number(s);return isFinite(x)?x:NaN}
+
+/* ---------- costruzione domande ---------- */
+function mkM(i){const[u,q,a,d,e]=M[i];const o=shuffle([a,...d]);return{id:"m"+i,u,type:"mc",q,opts:o,ci:o.indexOf(a),e,ansHtml:a}}
+function mkC(i){const[u,q,a,e]=C[i];const acc=a.split("|");return{id:"c"+i,u,type:"cp",q,acc,e,ansHtml:acc[0],hint:"Scrivi una sola parola."}}
+function mkG(i,mode){const[u,f]=GEN[i];const r=f();const q={id:"g"+i,u,type:mode,q:r.q,e:r.e,ansHtml:withU(r.ans,r.unit)};
+ if(mode==="mc"){const seen=new Set([n(r.ans)]),ws=[];for(const w of r.w.concat([r.ans*2,r.ans/2,r.ans*10,r.ans/10,r.ans*3,r.ans+1])){if(ws.length>=4)break;if(typeof w!=="number"||!isFinite(w))continue;const k=n(w);if(seen.has(k))continue;seen.add(k);ws.push(w)}const o=shuffle([r.ans,...ws]);q.opts=o.map(v=>withU(v,r.unit));q.ci=o.indexOf(r.ans)}
+ else{q.num=r.ans;q.tol=r.tol||.02;q.hint=`Scrivi solo il numero${r.unit?" (in "+r.unit+")":""}. Va bene la virgola; le potenze di 10 come 3·10^5 oppure 3e5.`}
+ return q}
+function check(q,v){if(q.type==="mc")return v===q.ci;if(v==null||String(v).trim()==="")return false;if(q.num!==undefined){const x=parseNum(v);if(!isFinite(x))return false;return q.num===0?Math.abs(x)<1e-9:Math.abs(x-q.num)/Math.abs(q.num)<=q.tol}return q.acc.map(norm).includes(norm(v))}
+function fromId(id,mode){const k=id[0],i=+id.slice(1);if(k==="m"&&M[i])return mkM(i);if(k==="c"&&C[i])return mkC(i);if(k==="g"&&GEN[i])return mkG(i,mode||(Math.random()<.5?"mc":"cp"));return null}
+
+/* ---------- stato e statistiche ---------- */
+let st=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.u&&Array.isArray(s.w))return s}catch(e){}return{u:{},w:[]}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function rec(q,ok){const u=st.u[q.u]||(st.u[q.u]={c:0,t:0});u.t++;if(ok)u.c++;const i=st.w.indexOf(q.id);if(ok&&i>=0)st.w.splice(i,1);if(!ok&&i<0)st.w.push(q.id);save()}
+let S={screen:"home",units:[1,2,3,4,5,6,7],ttype:"mix",tcount:20,sess:null,fl:null,last:null,onlyBad:false};
+
+const cnt={};for(let u=1;u<=7;u++)cnt[u]=M.filter(x=>x[0]===u).length+C.filter(x=>x[0]===u).length+GEN.filter(x=>x[0]===u).length;
+
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function ask(msg,ok,fn){const d=document.createElement("div");d.className="modal";d.innerHTML=`<div role="dialog" aria-modal="true"><p></p><div class="row"><button class="btn" id="mok"></button><button class="btn ghost" id="mno">Annulla</button></div></div>`;d.querySelector("p").textContent=msg;d.querySelector("#mok").textContent=ok;document.body.appendChild(d);d.querySelector("#mok").onclick=()=>{d.remove();fn()};d.querySelector("#mno").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};d.querySelector("#mok").focus()}
+
+/* ---------- avvio sessioni ---------- */
+function startTrain(){const P=[];const U=S.units,t=S.ttype;
+ M.forEach((m,i)=>{if(U.includes(m[0])&&t!=="cp")P.push(()=>mkM(i))});
+ C.forEach((c,i)=>{if(U.includes(c[0])&&t!=="mc")P.push(()=>mkC(i))});
+ GEN.forEach((g,i)=>{if(U.includes(g[0]))P.push(()=>mkG(i,t==="mix"?(Math.random()<.5?"mc":"cp"):t))});
+ if(!P.length){toast("Seleziona almeno un'unità.");return}
+ const qs=shuffle(P).slice(0,Math.min(S.tcount,P.length)).map(f=>f());
+ S.sess={mode:"train",qs,i:0,ans:[],done:[],ok:[]};S.last="train";go("quiz")}
+function startReview(){const qs=shuffle(st.w).map(id=>fromId(id)).filter(Boolean);if(!qs.length){toast("Nessun errore da ripassare.");return}S.sess={mode:"review",qs,i:0,ans:[],done:[],ok:[]};S.last="review";go("quiz")}
+function startSim(){const U=S.units;if(!U.length){toast("Seleziona almeno un'unità.");return}
+ const gi=shuffle(GEN.map((g,i)=>i).filter(i=>U.includes(GEN[i][0])));const half=Math.ceil(gi.length/2);
+ const mcP=shuffle(M.map((m,i)=>i).filter(i=>U.includes(M[i][0])).map(i=>()=>mkM(i)).concat(gi.slice(0,half).map(i=>()=>mkG(i,"mc"))));
+ const cpP=shuffle(C.map((c,i)=>i).filter(i=>U.includes(C[i][0])).map(i=>()=>mkC(i)).concat(gi.slice(half).map(i=>()=>mkG(i,"cp"))));
+ const qs=mcP.slice(0,21).map(f=>f()).concat(cpP.slice(0,10).map(f=>f()));
+ S.sess={mode:"sim",qs,i:0,ans:[],mcN:Math.min(21,mcP.length),end:Date.now()+50*60000,start:Date.now()};go("sim")}
+function startFlash(again){const deck=again||shuffle(F.map((f,i)=>i).filter(i=>S.units.includes(F[i][0])));if(!deck.length){toast("Seleziona almeno un'unità.");return}S.fl={deck,i:0,flip:false,again:[]};go("flash")}
+function go(s){S.screen=s;render();window.scrollTo(0,0)}
+
+/* ---------- viste ---------- */
+function examLine(){const now=Date.now();const ds=[[Date.parse("2026-12-10T11:00:00+01:00"),"Primo appello: giovedì 10 dicembre"],[Date.parse("2027-01-11T11:00:00+01:00"),"Secondo appello: lunedì 11 gennaio"]];const d=ds.find(x=>x[0]>now);if(!d)return"";const days=Math.ceil((d[0]-now)/864e5);return`<p class="exam"><span>${d[1]}</span><b>${days<=1?"domani":"tra "+days+" giorni"}</b></p>`}
+function vHome(){const totQ=M.length+C.length;
+ const tiles=[1,2,3,4,5,6,7].map(u=>{const s=st.u[u],p=s&&s.t?Math.round(100*s.c/s.t):null,on=S.units.includes(u);return`<button class="ut ${on?"on":""}" data-a="unit" data-u="${u}" style="--c:var(--u${u})" aria-pressed="${on}"><span class="ul">UNITÀ ${u}</span><span class="un">${UN[u]}</span><span class="um">${cnt[u]} domande ed esercizi</span><span class="bar"><i style="width:${p||0}%"></i></span><span class="us">${p===null?"Non ancora provata":p+"% giuste su "+s.t+" risposte"}</span></button>`}).join("");
+ const seg=(k,arr)=>arr.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${l}</button>`).join("");
+ return`<h1>Fisica, semestre filtro</h1>
+<p class="lead">Quiz costruiti dai tuoi fogli delle unità 1–7: ${totQ} domande di teoria e ${GEN.length} esercizi numerici che cambiano i dati ogni volta.</p>${examLine()}
+<div class="sec"><h2>Unità da allenare</h2><div class="row"><button class="mini" data-a="all">Tutte</button><button class="mini" data-a="none">Nessuna</button></div></div>
+<div class="tiles">${tiles}</div>
+<div class="sec"><h2>Come vuoi allenarti</h2></div>
+<div class="modes">
+<div class="mode"><h2>Allenamento</h2><p>Una domanda alla volta, con correzione e spiegazione subito.</p><div class="seg">${seg("ttype",[["mix","Misto"],["mc","Multipla"],["cp","Completamento"]])}</div><div class="seg">${seg("tcount",[[10,"10"],[20,"20"],[31,"31"],[60,"60"]])}</div><button class="btn" data-a="train">Inizia</button></div>
+<div class="mode"><h2>Simulazione d'esame</h2><p>Formato 2026/27: 21 a risposta multipla e 10 a completamento in 50 minuti. +1 giusta, −0,1 sbagliata, 0 in bianco.</p><button class="btn" data-a="sim">Inizia la simulazione</button></div>
+<div class="mode"><h2>Flashcard formule</h2><p>${F.filter(f=>S.units.includes(f[0])).length} formule dai tuoi fogli: leggi il nome, ricorda la formula, gira la carta.</p><button class="btn ghost" data-a="flash">Apri le flashcard</button></div>
+<div class="mode"><h2>Ripassa gli errori</h2><p>${st.w.length?st.w.length+(st.w.length===1?" domanda sbagliata":" domande sbagliate")+" da rifare. Spariscono quando le azzecchi.":"Ancora nessun errore salvato."}</p><button class="btn ghost" data-a="review" ${st.w.length?"":"disabled"}>Ripassa</button></div>
+</div>
+<button class="notes-link" data-a="notes"><span><b>${NOTES.length} correzioni ai tuoi appunti</b><br><span style="color:var(--mut);font-size:15px">Formule da sistemare sui fogli prima dell'esame</span></span><span aria-hidden="true">›</span></button>
+<p class="foot">Le statistiche restano solo su questo dispositivo. Il formato d'esame è quello indicato per il 2026/27 (fonte: Testbusters, luglio 2026): controlla sempre il bando del tuo ateneo. <button class="mini" data-a="reset">Azzera statistiche</button></p>`}
+
+function qHead(q,i,N){return`<div class="qbar"><button class="x" data-a="exit">Esci</button><div class="prog"><i style="width:${100*(i+(S.sess.done&&S.sess.done[i]?1:0))/N}%"></i></div><span class="cnt">${i+1} / ${N}</span></div>`}
+function tagOf(q){return`<span class="tag">UNITÀ ${q.u}<small>${q.type==="mc"?"risposta multipla":"completamento"}</small></span>`}
+function vQuiz(){const s=S.sess,i=s.i,q=s.qs[i],N=s.qs.length,done=!!s.done[i];let body;
+ if(q.type==="mc")body=`<div class="opts">${q.opts.map((o,k)=>{let c="";if(done)c=k===q.ci?"ok":(k===s.ans[i]?"ko":"dim");return`<button class="opt ${c}" data-a="pick" data-k="${k}" ${done?"disabled":""}><span class="l">${"ABCDE"[k]}</span><span>${o}</span></button>`}).join("")}</div>`;
+ else body=`<form class="cp" data-f="cp"><input id="cpin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="La tua risposta" placeholder="La tua risposta" ${done?`disabled class="${s.ok[i]?"ok":"ko"}"`:""} value="${esc(s.ans[i]||"")}"><button class="btn" ${done?"disabled":""}>Conferma</button></form><p class="hint">${q.hint}</p>`;
+ const fb=done?`<div class="fb ${s.ok[i]?"good":""}"><b>${s.ok[i]?"Giusto.":"Non è corretto."}</b>${s.ok[i]?"":` Risposta corretta: <b>${q.ansHtml}</b>`}<p>${q.e}</p><button class="btn" data-a="next" id="nextbtn">${i+1<N?"Avanti":"Vedi il risultato"}</button></div>`:`<div class="under"><span></span><button class="mini" data-a="giveup">Non lo so, mostrami la risposta</button></div>`;
+ return qHead(q,i,N)+`<div class="qcard" style="--c:var(--u${q.u})">${tagOf(q)}<p class="qt">${q.q}</p>${body}${fb}</div>`}
+function answer(v){const s=S.sess,i=s.i,q=s.qs[i];if(s.done[i])return;const ok=check(q,v);s.ans[i]=v;s.done[i]=true;s.ok[i]=ok;rec(q,ok);render();const b=document.getElementById("nextbtn");if(b)b.focus({preventScroll:true})}
+function yours(q,a){if(a==null||a==="")return"in bianco";return q.type==="mc"?q.opts[a]:esc(a)}
+function revList(qs,ans,oks,only){return`<ul class="rev">${qs.map((q,k)=>{const a=ans[k],blank=a==null||a==="",ok=oks[k];if(only&&ok)return"";return`<li style="--c:var(--u${q.u})"><span class="st ${ok?"g":blank?"n":"b"}">${k+1}. ${ok?"Giusta":blank?"In bianco":"Sbagliata"} · Unità ${q.u}</span><p class="qq">${q.q}</p>${ok?"":`<p>La tua: ${yours(q,a)}</p>`}<p>Corretta: <b>${q.ansHtml}</b></p><p class="ex">${q.e}</p></li>`}).join("")}</ul>`}
+function vResult(){const s=S.sess,N=s.qs.length,c=s.ok.filter(Boolean).length,p=Math.round(100*c/N);
+ return`<h1>${p>=80?"Ottimo lavoro":p>=60?"Buona base":"Da ripassare"}</h1><p class="big">${c}<small> / ${N}</small></p><p class="lead">${p}% di risposte giuste.${c<N?" Qui sotto trovi solo quelle da rivedere, con la spiegazione.":""}</p>
+<div class="row"><button class="btn" data-a="${s.mode==="review"?"review":"train"}">${s.mode==="review"?"Ripassa ancora":"Altre domande"}</button><button class="btn ghost" data-a="home">Home</button></div>${c<N?revList(s.qs,s.ans,s.ok,true):""}`}
+
+function answered(k){const a=S.sess.ans[k];return a!=null&&a!==""}
+function fmtT(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return m+":"+String(s).padStart(2,"0")}
+function vSim(){const s=S.sess,i=s.i,q=s.qs[i],N=s.qs.length,left=s.end-Date.now();let body;
+ if(q.type==="mc")body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${s.ans[i]===k?"sel":""}" data-a="spick" data-k="${k}" aria-pressed="${s.ans[i]===k}"><span class="l">${"ABCDE"[k]}</span><span>${o}</span></button>`).join("")}</div><p class="hint">Tocca di nuovo la risposta scelta per lasciarla in bianco.</p>`;
+ else body=`<div class="cp"><input id="simin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="La tua risposta" placeholder="La tua risposta" value="${esc(s.ans[i]||"")}"></div><p class="hint">${q.hint}</p>`;
+ return`<div class="qbar"><button class="x" data-a="exit">Esci</button><span class="timer ${left<300000?"low":""}" id="timer">${fmtT(left)}</span><span class="cnt" style="margin-left:auto">${s.qs.filter((x,k)=>answered(k)).length}/${N} risposte</span><button class="btn" data-a="submit" style="min-height:40px;padding:8px 14px">Consegna</button></div>
+<div class="qcard" style="--c:var(--u${q.u})">${tagOf(q)}<p class="qt"><span style="color:var(--mut)">${i+1}.</span> ${q.q}</p>${body}
+<div class="under"><button class="btn ghost" data-a="sprev" ${i?"":"disabled"}>Indietro</button><button class="btn" data-a="snext" ${i<N-1?"":"disabled"}>Avanti</button></div></div>
+<p class="navl">Risposta multipla 1–${s.mcN} · completamento ${s.mcN+1}–${N}</p><div class="nav">${s.qs.map((x,k)=>`<button class="nv ${k===i?"cur":""} ${answered(k)?"has":""}" data-a="sgo" data-k="${k}" id="nv${k}" aria-label="Domanda ${k+1}">${k+1}</button>`).join("")}</div>`}
+function submitSim(){const s=S.sess;if(!s||s.mode!=="sim")return;s.ok=s.qs.map((q,k)=>check(q,s.ans[k]));let c=0,w=0,b=0;s.qs.forEach((q,k)=>{if(!answered(k))b++;else{rec(q,s.ok[k]);if(s.ok[k])c++;else w++}});s.res={c,w,b,pts:c-0.1*w,used:Math.min(Date.now(),s.end)-s.start};S.onlyBad=true;go("simres")}
+function vSimRes(){const s=S.sess,r=s.res,N=s.qs.length,pts=Math.round(r.pts*10)/10;const units=[...new Set(s.qs.map(q=>q.u))].sort();
+ const rows=units.map(u=>{const idx=s.qs.map((q,k)=>q.u===u?k:-1).filter(k=>k>=0),c=idx.filter(k=>s.ok[k]).length;return`<div class="urow" style="--c:var(--u${u})"><span>Unità ${u}</span><span class="bar"><i style="width:${100*c/idx.length}%"></i></span><span>${c}/${idx.length}</span></div>`}).join("");
+ return`<h1>Risultato della simulazione</h1><p class="big">${num(pts)}<small> / ${N}</small></p><p class="${pts>=18?"pass":"fail"}">${pts>=18?"Sufficiente: almeno 18 punti.":"Sotto la sufficienza di 18 punti."}</p>
+<div class="score"><div><b>${r.c}</b><span>giuste (+${r.c})</span></div><div><b>${r.w}</b><span>sbagliate (−${num(Math.round(r.w*10)/100)})</span></div><div><b>${r.b}</b><span>in bianco (0)</span></div><div><b>${fmtT(r.used)}</b><span>tempo usato su 50:00</span></div></div>
+<h2 style="margin-top:20px">Per unità</h2>${rows}
+<div class="sec"><h2>Correzione</h2><div class="seg"><button data-a="bad" aria-pressed="${S.onlyBad}">Solo da rivedere</button><button data-a="allrev" aria-pressed="${!S.onlyBad}">Tutte</button></div></div>
+${revList(s.qs,s.ans,s.ok,S.onlyBad)}<div class="row"><button class="btn" data-a="sim">Nuova simulazione</button><button class="btn ghost" data-a="home">Home</button></div>`}
+
+function vFlash(){const f=S.fl;if(f.i>=f.deck.length){const a=f.again.length;return`<h1>Mazzo finito</h1><p class="lead">${a?`${a} ${a===1?"formula da rivedere":"formule da rivedere"}.`:"Le sapevi tutte."}</p><div class="row">${a?`<button class="btn" data-a="flagain">Ripassa le ${a} da rivedere</button>`:""}<button class="btn ghost" data-a="flash">Rimescola tutto</button><button class="btn ghost" data-a="home">Home</button></div>`}
+ const c=F[f.deck[f.i]];
+ return`<div class="qbar"><button class="x" data-a="exit">Esci</button><div class="prog"><i style="width:${100*f.i/f.deck.length}%"></i></div><span class="cnt">${f.i+1} / ${f.deck.length}</span></div>
+<div class="fc ${f.flip?"flip":""}" style="--c:var(--u${c[0]})"><div class="in" data-a="flip" role="button" tabindex="0" aria-label="Gira la carta"><div class="face"><span class="tag">UNITÀ ${c[0]}</span><span class="nm">${c[1]}</span><span class="tap">Tocca per vedere la formula</span></div><div class="face back"><span class="tag">UNITÀ ${c[0]}</span><span class="fm">${c[2]}</span>${c[3]?`<span class="nt">${c[3]}</span>`:""}</div></div></div>
+<div class="row" style="justify-content:space-between">${f.flip?`<button class="btn ghost" data-a="fno">Da rivedere</button><button class="btn" data-a="fyes">La sapevo</button>`:`<span></span><button class="btn" data-a="flip">Gira la carta</button>`}</div>`}
+
+function vNotes(){return`<div class="qbar"><button class="x" data-a="home">Indietro</button></div><h1>Correzioni ai tuoi appunti</h1><p class="lead">Ho trovato questi punti da sistemare sui due fogli. Nei quiz è usata la versione corretta.</p>
+<ul class="corr">${NOTES.map(x=>`<li style="--c:var(--u${x[0]})"><span class="tag">UNITÀ ${x[0]}</span><p class="was">Sul foglio: ${x[1]}</p><p class="is">${x[2]}</p></li>`).join("")}</ul>`}
+
+const V={home:vHome,quiz:vQuiz,result:vResult,sim:vSim,simres:vSimRes,flash:vFlash,notes:vNotes};
+function render(){if(!V[S.screen]||(["quiz","result","sim","simres"].includes(S.screen)&&!S.sess)||(S.screen==="flash"&&!S.fl))S.screen="home";app.innerHTML=V[S.screen]()}
+
+/* ---------- eventi ---------- */
+app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,s=S.sess;
+ switch(a){
+ case"unit":{const u=+b.dataset.u;S.units=S.units.includes(u)?S.units.filter(x=>x!==u):S.units.concat(u).sort();render();break}
+ case"all":S.units=[1,2,3,4,5,6,7];render();break;
+ case"none":S.units=[];render();break;
+ case"set":{const k=b.dataset.k;S[k]=k==="tcount"?+b.dataset.v:b.dataset.v;render();break}
+ case"train":startTrain();break;
+ case"review":startReview();break;
+ case"sim":startSim();break;
+ case"flash":startFlash();break;
+ case"flagain":startFlash(shuffle(S.fl.again));break;
+ case"notes":go("notes");break;
+ case"home":go("home");break;
+ case"reset":ask("Azzerare statistiche ed elenco degli errori?","Azzera",()=>{st={u:{},w:[]};save();render()});break;
+ case"exit":if(S.screen==="sim")ask("Uscire dalla simulazione? Le risposte date finora andranno perse.","Esci",()=>go("home"));else if(S.screen==="quiz"&&s.done.filter(Boolean).length)ask("Uscire? Le risposte già date restano nelle statistiche.","Esci",()=>go("home"));else go("home");break;
+ case"pick":answer(+b.dataset.k);break;
+ case"giveup":answer(null);break;
+ case"next":if(s.i+1<s.qs.length){s.i++;render();window.scrollTo(0,0);const inp=document.getElementById("cpin");if(inp&&matchMedia("(pointer:fine)").matches)inp.focus()}else go("result");break;
+ case"spick":{const k=+b.dataset.k;s.ans[s.i]=s.ans[s.i]===k?null:k;render();break}
+ case"sprev":s.i--;render();window.scrollTo(0,0);break;
+ case"snext":s.i++;render();window.scrollTo(0,0);break;
+ case"sgo":s.i=+b.dataset.k;render();break;
+ case"submit":{const left=s.qs.length-s.qs.filter((x,k)=>answered(k)).length;ask(left?`Consegnare? Hai ${left} ${left===1?"domanda":"domande"} in bianco.`:"Consegnare la simulazione?","Consegna",submitSim);break}
+ case"bad":S.onlyBad=true;render();break;
+ case"allrev":S.onlyBad=false;render();break;
+ case"flip":S.fl.flip=!S.fl.flip;render();break;
+ case"fyes":case"fno":{const f=S.fl;if(a==="fno")f.again.push(f.deck[f.i]);f.i++;f.flip=false;render();break}
+ }});
+app.addEventListener("submit",e=>{e.preventDefault();if(e.target.dataset.f==="cp"){const v=document.getElementById("cpin").value;if(!v.trim()){toast("Scrivi una risposta oppure tocca «Non lo so».");return}answer(v)}});
+app.addEventListener("input",e=>{if(e.target.id==="simin"){const s=S.sess;s.ans[s.i]=e.target.value;const c=document.getElementById("nv"+s.i);if(c)c.classList.toggle("has",answered(s.i))}});
+document.addEventListener("keydown",e=>{if(document.querySelector(".modal"))return;const t=e.target.tagName;
+ if(S.screen==="quiz"){const s=S.sess,q=s.qs[s.i];if(!s.done[s.i]&&q.type==="mc"&&t!=="INPUT"){const k="12345".indexOf(e.key)>=0?"12345".indexOf(e.key):"abcde".indexOf(e.key.toLowerCase());if(k>=0&&e.key.length===1){answer(k);e.preventDefault()}}else if(s.done[s.i]&&e.key==="Enter"&&t!=="BUTTON"){document.getElementById("nextbtn")?.click();e.preventDefault()}}
+ else if(S.screen==="flash"&&S.fl.i<S.fl.deck.length&&(e.key===" "||e.key==="Enter")&&t!=="BUTTON"){S.fl.flip=!S.fl.flip;render();e.preventDefault()}});
+setInterval(()=>{if(S.screen!=="sim"||!S.sess)return;const left=S.sess.end-Date.now(),el=document.getElementById("timer");if(el){el.textContent=fmtT(left);el.classList.toggle("low",left<300000)}if(left<=0){toast("Tempo scaduto: simulazione consegnata.");submitSim()}},1000);
+
+window.claude?.hot?.snapshot?.(()=>({S}));
+const start=d=>{if(d&&d.S&&d.S.screen)S=d.S;render()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
