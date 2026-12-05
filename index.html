@@ -52,6 +52,8 @@ h2{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .mode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .mode p{margin:0;color:var(--mut);font-size:15px}
+.mode.focus{grid-column:1/-1;border:2px solid var(--pen)}
+.seg .cn{font-size:12px;color:var(--mut);font-weight:600;margin-left:2px}
 .mode .btn{margin-top:auto;align-self:flex-start}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:40px;font-size:15px}
@@ -156,7 +158,7 @@ const M=[
 [1,"Quale di queste grandezze è <b>vettoriale</b>?","Quantità di moto",["Energia cinetica","Pressione","Temperatura","Lavoro"],"p = m·v ha direzione e verso (quelli di v). Energia, lavoro, pressione e temperatura sono scalari."],
 [1,"Quale di queste grandezze è <b>scalare</b>?","Energia",["Forza","Accelerazione","Velocità","Momento torcente"],"L'energia è definita da un solo numero con la sua unità di misura."],
 [1,"Il peso di un corpo è:","una grandezza vettoriale ed estensiva",["una grandezza scalare e intensiva","una grandezza scalare ed estensiva","una grandezza vettoriale e intensiva","uguale alla massa del corpo"],"Il peso è una forza (P = m·g, vettore) proporzionale alla massa, quindi estensivo. Nei tuoi appunti compare tra le intensive."],
-[1,"1 atm corrisponde a:","760 mmHg",["76 mmHg","1,01·10<sup>3</sup> Pa","101 bar","7600 Torr"],"1 atm = 760 mmHg = 760 Torr ≈ 1,01·10<sup>5</sup> Pa ≈ 1,01 bar."],
+[1,"1 atm corrisponde a:","760 mmHg",["76 mmHg","1,01·10<sup>3</sup> Pa","101 bar","7600 Torr"],"1 atm = 760 mmHg = 760 Torr ≈ 1,01·10<sup>5</sup> Pa ≈ 1,01 bar; quindi 1 mmHg ≈ 133 Pa."],
 [1,"1 kcal equivale a circa:","4184 J",["4,184 J","1000 J","418,4 J","4,184·10<sup>6</sup> J"],"1 cal = 4,184 J, quindi 1 kcal = 4184 J."],
 [1,"1 eV equivale a:","1,6·10<sup>−19</sup> J",["1,6·10<sup>19</sup> J","9,1·10<sup>−31</sup> J","6,6·10<sup>−34</sup> J","1,6·10<sup>−16</sup> J"],"1 eV è l'energia acquistata da un elettrone (carica 1,6·10<sup>−19</sup> C) accelerato da una d.d.p. di 1 V."],
 [1,"1 litro equivale a:","1 dm<sup>3</sup>",["1 cm<sup>3</sup>","1 m<sup>3</sup>","10<sup>−6</sup> m<sup>3</sup>","100 cm<sup>3</sup>"],"1 L = 1 dm<sup>3</sup> = 10<sup>−3</sup> m<sup>3</sup> = 1000 cm<sup>3</sup>."],
@@ -244,7 +246,7 @@ const M=[
 [6,"La costante di Coulomb k₀ nel vuoto vale circa:","9·10<sup>9</sup> N·m²/C²",["8,85·10<sup>−12</sup> N·m²/C²","6,67·10<sup>−11</sup> N·m²/C²","4π·10<sup>−7</sup> N·m²/C²","1,6·10<sup>−19</sup> N·m²/C²"],"k₀ = 1/(4πε₀), con ε₀ ≈ 8,85·10<sup>−12</sup> C²/(N·m²)."],
 [6,"Il campo elettrico si può misurare in:","N/C oppure V/m",["C/N","J/C","V·m","N·C"],"E = F/q (N/C); in un campo uniforme E = ΔV/d (V/m)."],
 [6,"Il potenziale generato da una carica puntiforme Q a distanza r è:","V = k₀Q/r",["V = k₀Q/r²","V = k₀Q·r","V = k₀Q²/r","V = Q/r²"],"Il potenziale va come 1/r, il campo come 1/r²."],
-[6,"Il lavoro per spostare una carica q tra due punti con d.d.p. ΔV è:","q·ΔV",["ΔV/q","q/ΔV","q·ΔV²","½q·ΔV"],"ΔV = ΔU/q, quindi L = q·ΔV."],
+[6,"Il lavoro compiuto da una <b>forza esterna</b> per spostare lentamente una carica q tra due punti con d.d.p. ΔV è:","+q·ΔV",["−q·ΔV","ΔV/q","q/ΔV","½q·ΔV"],"La forza esterna compie L = +q·ΔV = ΔU. Il campo elettrico compie il lavoro opposto: L = −q·ΔV = −ΔU."],
 [6,"Un filo di lunghezza doppia e sezione doppia (stesso materiale) ha resistenza:","uguale",["doppia","metà","quadrupla","un quarto"],"R = ρL/S: i due fattori 2 si compensano."],
 [6,"La potenza dissipata da una resistenza R percorsa da corrente I è:","P = I²R",["P = I·R","P = I/R","P = R/I²","P = I²/R"],"P = I·ΔV = I²R = ΔV²/R (effetto Joule)."],
 [6,"Due resistenze uguali R collegate in parallelo equivalgono a:","R/2",["2R","R","R²","4R"],"1/R<sub>eq</sub> = 1/R + 1/R = 2/R. In serie invece 2R."],
@@ -367,7 +369,7 @@ const GEN=[
 [4,()=>{const f=R([2,5,10,50]),w=2*PI*f;return{q:`Un'onda ha frequenza ${f} Hz. Quanto vale la sua pulsazione ω?`,ans:w,tol:.01,w:[f/(2*PI),2*PI/f,PI*f,f],unit:"rad/s",e:`ω = 2πf = ${2*f}π ≈ ${n(w)} rad/s`}}],
 [5,()=>{const m=R([100,200,250,500,1000]),t=R([10,20,40,50]),Q=m*t/1000;return{q:`Quanto calore serve per scaldare ${m} g di acqua di ${t} °C? Rispondi in kcal (c = 1 cal/(g·°C)).`,ans:Q,w:[m*t,m*t/100,m*t*4.184/1000,m/t],unit:"kcal",e:`Q = c·m·ΔT = 1·${m}·${t} = ${m*t} cal = ${n(Q)} kcal`}}],
 [5,()=>{const a=R([100,200,300]),b=R([100,200,300]),T1=R([10,20]),T2=R([50,60,80]),T=(a*T1+b*T2)/(a+b);return{q:`Si mescolano ${a} g di acqua a ${T1} °C con ${b} g di acqua a ${T2} °C (sistema isolato). Qual è la temperatura finale?`,ans:T,w:[(T1+T2)/2,(a*T2+b*T1)/(a+b),T2-T1,T1+T2],unit:"°C",e:`Q<sub>ass</sub> = Q<sub>ced</sub> → T = (m₁T₁ + m₂T₂)/(m₁+m₂) = (${a}·${T1} + ${b}·${T2})/${a+b} = ${n(T)} °C`}}],
-[5,()=>{const [Tc,Tf]=R([[400,300],[500,300],[600,300],[800,200],[600,400],[1000,250]]),e=100*(1-Tf/Tc);return{q:`Una macchina di Carnot lavora tra ${Tc-273} °C e ${Tf-273} °C. Qual è il suo rendimento?`,ans:e,w:[100*(1-(Tf-273)/(Tc-273)),100*Tf/Tc,100*(Tc-Tf)/Tf,e/2],unit:"%",e:`Prima in kelvin: T<sub>c</sub> = ${Tc} K, T<sub>f</sub> = ${Tf} K → η = 1 − ${Tf}/${Tc} = ${n(e)}%`}}],
+[5,()=>{const [Tc,Tf]=R([[400,300],[500,300],[600,300],[800,200],[600,400],[1000,250]]),e=100*(1-Tf/Tc);return{q:`Una macchina di Carnot lavora tra ${n(Tc-273)} °C e ${n(Tf-273)} °C. Qual è il suo rendimento?`,ans:e,w:[100*(1-(Tf-273)/(Tc-273)),100*Tf/Tc,100*(Tc-Tf)/Tf,e/2],unit:"%",e:`Prima in kelvin: T<sub>c</sub> = ${Tc} K, T<sub>f</sub> = ${Tf} K → η = 1 − ${Tf}/${Tc} = ${n(e)}%`}}],
 [5,()=>{const Q=R([500,800,1000,1200]),L=R([200,300,400]);return{q:`Un gas assorbe ${Q} J di calore e compie ${L} J di lavoro sull'ambiente. Quanto vale la variazione della sua energia interna?`,ans:Q-L,w:[Q+L,L-Q,Q,-Q-L],unit:"J",e:`ΔU = Q − L = ${Q} − ${L} = ${Q-L} J`}}],
 [5,()=>{const p=R([1e5,2e5,3e5]),V=R([2,3,5,10]),L=p*V/1000;return{q:`Un gas si espande alla pressione costante di ${n(p)} Pa e il suo volume aumenta di ${V} L. Quanto lavoro compie?`,ans:L,w:[p*V,p*V/1e6,p*V/100,p/V],unit:"J",e:`ΔV = ${V} L = ${n(V/1000)} m³ → L = pΔV = ${n(p)}·${n(V/1000)} = ${n(L)} J`}}],
 [5,()=>{const Qa=R([1000,2000,4000,5000]),f=R([0.5,0.6,0.75,0.8]),Qc=Qa*f,e=100*(1-f);return{q:`Una macchina termica in ogni ciclo assorbe ${Qa} J e cede ${n(Qc)} J alla sorgente fredda. Qual è il suo rendimento?`,ans:e,w:[100*f,100*(Qa-Qc)/Qc,100*(Qa+Qc)/Qa,100*Qc/(Qa+Qc)],unit:"%",e:`η = (Q<sub>ass</sub> − Q<sub>ced</sub>)/Q<sub>ass</sub> = ${n(Qa-Qc)}/${Qa} = ${n(e)}%`}}],
@@ -396,10 +398,120 @@ const GEN=[
 [7,()=>{const t=R([10,20,100]),T=t*Math.LN2;return{q:`Un isotopo ha vita media τ = ${t} minuti. Qual è il suo tempo di dimezzamento? (ln2 ≈ 0,69)`,ans:T,w:[t/2,2*t,t/Math.LN2,t],unit:"min",e:`T<sub>½</sub> = τ·ln2 = ${t}·0,69 ≈ ${n(T)} min`}}]
 ];
 
+/* ---------- Esercizi mirati: prefissi, manometro, macchina termica, costanti, eV, Doppler ---------- */
+const TOP={pre:"Prefissi m, μ, n, p",man:"Manometro",mac:"Macchina termica ed entropia",cost:"Costanti fondamentali",ev:"Elettronvolt",dop:"Effetto Doppler"};
+const TU={pre:1,man:3,mac:5,cost:6,ev:6,dop:4};
+const PX="milli = 10<sup>−3</sup> · micro (μ) = 10<sup>−6</sup> · nano = 10<sup>−9</sup> · pico = 10<sup>−12</sup>: ogni passo è un fattore 1000.";
+const FM=[
+["pre","Il prefisso <b>milli</b> (m) corrisponde a:","10<sup>−3</sup>",["10<sup>−6</sup>","10<sup>−2</sup>","10<sup>3</sup>","10<sup>−9</sup>"],PX],
+["pre","Il prefisso <b>micro</b> (μ) corrisponde a:","10<sup>−6</sup>",["10<sup>−3</sup>","10<sup>−9</sup>","10<sup>−12</sup>","10<sup>6</sup>"],PX],
+["pre","Il prefisso <b>nano</b> (n) corrisponde a:","10<sup>−9</sup>",["10<sup>−6</sup>","10<sup>−12</sup>","10<sup>−3</sup>","10<sup>9</sup>"],PX],
+["pre","Il prefisso <b>pico</b> (p) corrisponde a:","10<sup>−12</sup>",["10<sup>−9</sup>","10<sup>−15</sup>","10<sup>−6</sup>","10<sup>12</sup>"],PX],
+["pre","Quanti nanometri ci sono in 1 micrometro?","1000",["100","10","10<sup>6</sup>","0,001"],"1 μm = 10<sup>−6</sup> m = 10<sup>3</sup>·10<sup>−9</sup> m = 1000 nm."],
+["pre","Quanti picofarad ci sono in 1 microfarad?","10<sup>6</sup>",["10<sup>3</sup>","10<sup>9</sup>","10<sup>−6</sup>","10<sup>12</sup>"],"10<sup>−6</sup>/10<sup>−12</sup> = 10<sup>6</sup>."],
+["pre","1 mm² equivale a:","10<sup>−6</sup> m²",["10<sup>−3</sup> m²","10<sup>−4</sup> m²","10<sup>−9</sup> m²","10<sup>−2</sup> m²"],"(10<sup>−3</sup> m)² = 10<sup>−6</sup> m²: per le aree l'esponente del prefisso si raddoppia."],
+["pre","1 cm³ equivale a:","10<sup>−6</sup> m³",["10<sup>−3</sup> m³","10<sup>−2</sup> m³","10<sup>−9</sup> m³","1 L"],"(10<sup>−2</sup> m)³ = 10<sup>−6</sup> m³ = 1 mL: per i volumi l'esponente si triplica."],
+["pre","1 μL equivale a:","1 mm³",["1 cm³","1 dm³","10<sup>−6</sup> m³","1 nL"],"1 μL = 10<sup>−6</sup> L = 10<sup>−6</sup> dm³ = 10<sup>−9</sup> m³ = 1 mm³."],
+["pre","Quale di queste lunghezze è la più piccola?","500 pm",["0,5 μm","50 nm","0,005 mm","5 nm"],"In metri: 500 pm = 5·10<sup>−10</sup>; 5 nm = 5·10<sup>−9</sup>; 50 nm = 5·10<sup>−8</sup>; 0,5 μm = 5·10<sup>−7</sup>; 0,005 mm = 5·10<sup>−6</sup>."],
+["man","Un manometro misura:","la pressione relativa, cioè la differenza rispetto a quella atmosferica",["la pressione assoluta","solo la pressione atmosferica","la densità del fluido","la portata del fluido"],"p<sub>ass</sub> = p<sub>atm</sub> + p<sub>rel</sub>."],
+["man","Uno pneumatico segna 2 atm al manometro. La pressione assoluta al suo interno è circa:","3 atm",["2 atm","1 atm","4 atm","0,5 atm"],"p<sub>ass</sub> = p<sub>atm</sub> + p<sub>rel</sub> = 1 + 2 = 3 atm."],
+["man","In un manometro a U, il dislivello h del liquido manometrico misura:","la differenza di pressione Δp = d·g·h",["la pressione assoluta del gas","la densità del gas","la temperatura del gas","la portata"],"È Stevino applicato ai due rami: d è la densità del liquido nel tubo."],
+["man","Perché nei manometri si usa spesso il mercurio invece dell'acqua?","è circa 13,6 volte più denso, quindi i dislivelli sono più piccoli",["è meno denso dell'acqua","non risente della gravità","evapora più facilmente","ha tensione superficiale nulla"],"h = Δp/(dg): con d 13,6 volte maggiore la colonna è 13,6 volte più bassa (1 atm = 76 cm Hg ≈ 10 m d'acqua)."],
+["man","Lo sfigmomanometro indica una pressione di 120 mmHg. Si tratta di:","una pressione relativa, circa 1,6·10<sup>4</sup> Pa sopra quella atmosferica",["una pressione assoluta di 120 mmHg","una pressione minore di quella atmosferica","circa 1,2·10<sup>5</sup> Pa assoluti","circa 120 Pa"],"1 mmHg ≈ 133 Pa → 120·133 ≈ 1,6·10<sup>4</sup> Pa, misurati rispetto all'atmosfera."],
+["man","Una pressione relativa negativa significa che:","la pressione assoluta è minore di quella atmosferica",["lo strumento è guasto","la pressione assoluta è negativa","la pressione assoluta è nulla","il fluido è in moto"],"Es. −20 kPa relativi = 101 − 20 = 81 kPa assoluti (depressione, aspirazione)."],
+["mac","In un ciclo completo, la variazione di energia interna della macchina termica è:","nulla",["uguale al lavoro compiuto","uguale al calore assorbito","sempre positiva","uguale al calore ceduto"],"U è una funzione di stato: dopo un ciclo ΔU = 0, quindi L = Q<sub>ass</sub> − Q<sub>ced</sub>."],
+["mac","In un ciclo completo, la variazione di entropia del fluido che lavora nella macchina è:","nulla, sia nelle macchine reversibili sia in quelle irreversibili",["positiva se la macchina è irreversibile","negativa","uguale a Q<sub>ass</sub>/T<sub>c</sub>","uguale a quella dell'universo"],"Anche S è una funzione di stato. Cambia solo l'entropia delle sorgenti."],
+["mac","Per una macchina termica <b>reversibile</b>, la variazione di entropia dell'universo per ciclo è:","zero",["positiva","negativa","Q<sub>ass</sub>/T<sub>c</sub>","infinita"],"Macchina di Carnot: Q<sub>ced</sub>/T<sub>f</sub> = Q<sub>ass</sub>/T<sub>c</sub>, quindi ΔS<sub>univ</sub> = 0."],
+["mac","Per una macchina termica <b>irreversibile</b>, la variazione di entropia dell'universo per ciclo è:","positiva",["zero","negativa","zero solo se T<sub>c</sub> = 2T<sub>f</sub>","non definibile"],"ΔS<sub>univ</sub> = −Q<sub>ass</sub>/T<sub>c</sub> + Q<sub>ced</sub>/T<sub>f</sub> &gt; 0."],
+["mac","La variazione di entropia della sorgente calda, che cede Q<sub>ass</sub> alla temperatura T<sub>c</sub>, è:","−Q<sub>ass</sub>/T<sub>c</sub>",["+Q<sub>ass</sub>/T<sub>c</sub>","−Q<sub>ass</sub>·T<sub>c</sub>","0","+Q<sub>ass</sub>/T<sub>f</sub>"],"La sorgente perde calore, quindi la sua entropia cala (T in kelvin)."],
+["mac","Un inventore dichiara un rendimento del 70% tra 500 K e 300 K. È:","impossibile: supera il rendimento di Carnot, che è 40%",["possibile se la macchina è reversibile","possibile se il ciclo è veloce","possibile con un gas ideale","dipende dal fluido"],"η<sub>max</sub> = 1 − 300/500 = 0,40."],
+["mac","Il secondo principio (Kelvin-Planck) dice che è impossibile:","trasformare in lavoro tutto il calore preso da un'unica sorgente, in un ciclo",["trasformare lavoro in calore","avere un rendimento maggiore di zero","far passare calore dal caldo al freddo","compiere lavoro con un gas"],"Serve sempre una sorgente fredda a cui cedere calore: η &lt; 1."],
+["cost","La carica dell'elettrone vale:","−1,6·10<sup>−19</sup> C",["+1,6·10<sup>−19</sup> C","−1,6·10<sup>19</sup> C","−9,1·10<sup>−31</sup> C","−6,02·10<sup>−23</sup> C"],"La carica elementare è e = 1,6·10<sup>−19</sup> C: l'elettrone ha −e, il protone +e."],
+["cost","La massa dell'elettrone è circa:","9,1·10<sup>−31</sup> kg",["1,67·10<sup>−27</sup> kg","1,6·10<sup>−19</sup> kg","9,1·10<sup>−27</sup> kg","6,63·10<sup>−34</sup> kg"],"Il protone è circa 1836 volte più pesante."],
+["cost","La massa del protone è circa:","1,67·10<sup>−27</sup> kg",["9,1·10<sup>−31</sup> kg","1,6·10<sup>−19</sup> kg","1,67·10<sup>−24</sup> kg","6,02·10<sup>−23</sup> kg"],"Quasi uguale a quella del neutrone e all'unità di massa atomica (1,66·10<sup>−27</sup> kg)."],
+["cost","Il numero di Avogadro vale:","6,02·10<sup>23</sup> mol<sup>−1</sup>",["6,02·10<sup>−23</sup> mol<sup>−1</sup>","6,63·10<sup>−34</sup> mol<sup>−1</sup>","1,38·10<sup>23</sup> mol<sup>−1</sup>","8,31·10<sup>23</sup> mol<sup>−1</sup>"],"Numero di particelle in una mole."],
+["cost","La costante dei gas R vale circa:","8,31 J/(mol·K)",["0,0821 J/(mol·K)","1,38·10<sup>−23</sup> J/(mol·K)","6,02 J/(mol·K)","83,1 J/(mol·K)"],"R = N<sub>A</sub>·k<sub>B</sub>; 0,0821 è il valore in L·atm/(mol·K)."],
+["cost","La costante di Boltzmann vale circa:","1,38·10<sup>−23</sup> J/K",["8,31 J/K","6,63·10<sup>−34</sup> J/K","1,6·10<sup>−19</sup> J/K","6,02·10<sup>23</sup> J/K"],"k<sub>B</sub> = R/N<sub>A</sub>."],
+["cost","La costante di Planck vale circa:","6,63·10<sup>−34</sup> J·s",["6,63·10<sup>34</sup> J·s","1,6·10<sup>−19</sup> J·s","6,67·10<sup>−11</sup> J·s","3·10<sup>8</sup> J·s"],"E = h·f."],
+["cost","La costante di gravitazione universale G vale circa:","6,67·10<sup>−11</sup> N·m²/kg²",["9,8 N·m²/kg²","9·10<sup>9</sup> N·m²/kg²","6,63·10<sup>−34</sup> N·m²/kg²","6,02·10<sup>23</sup> N·m²/kg²"],"F = G·m₁m₂/r². Attenzione: 9·10<sup>9</sup> è k₀ di Coulomb."],
+["cost","La velocità della luce nel vuoto vale:","3·10<sup>8</sup> m/s",["3·10<sup>5</sup> m/s","340 m/s","3·10<sup>6</sup> m/s","3·10<sup>10</sup> m/s"],"c = 3·10<sup>8</sup> m/s = 3·10<sup>5</sup> km/s."],
+["cost","La permeabilità magnetica del vuoto μ₀ vale:","4π·10<sup>−7</sup> T·m/A",["8,85·10<sup>−12</sup> T·m/A","9·10<sup>9</sup> T·m/A","4π·10<sup>7</sup> T·m/A","1,6·10<sup>−19</sup> T·m/A"],"8,85·10<sup>−12</sup> è invece ε₀."],
+["cost","La costante dielettrica del vuoto ε₀ vale circa:","8,85·10<sup>−12</sup> C²/(N·m²)",["9·10<sup>9</sup> C²/(N·m²)","4π·10<sup>−7</sup> C²/(N·m²)","1,6·10<sup>−19</sup> C²/(N·m²)","8,85·10<sup>12</sup> C²/(N·m²)"],"k₀ = 1/(4πε₀) ≈ 9·10<sup>9</sup> N·m²/C²."],
+["ev","L'elettronvolt è un'unità di misura di:","energia",["potenziale elettrico","carica elettrica","potenza","campo elettrico"],"1 eV è l'energia che acquista una carica e attraversando 1 V: 1,6·10<sup>−19</sup> J."],
+["ev","1 keV equivale a:","1,6·10<sup>−16</sup> J",["1,6·10<sup>−22</sup> J","1,6·10<sup>−19</sup> J","1,6·10<sup>−13</sup> J","1000 J"],"10<sup>3</sup>·1,6·10<sup>−19</sup> J."],
+["ev","1 MeV equivale a:","1,6·10<sup>−13</sup> J",["1,6·10<sup>−16</sup> J","1,6·10<sup>−25</sup> J","1,6·10<sup>6</sup> J","1,6·10<sup>−6</sup> J"],"10<sup>6</sup>·1,6·10<sup>−19</sup> J."],
+["ev","Un protone e un elettrone, partendo da fermi, sono accelerati dalla stessa d.d.p. Acquistano:","la stessa energia cinetica",["più energia il protone","più energia l'elettrone","la stessa velocità","energia nulla"],"K = |q|·ΔV e le cariche sono uguali in modulo. L'elettrone, più leggero, va molto più veloce."],
+["ev","Una particella α (carica +2e), partendo da ferma, è accelerata da 1000 V. Acquista:","2000 eV",["1000 eV","500 eV","4000 eV","2 eV"],"K = q·ΔV = 2e·1000 V = 2000 eV = 2 keV."],
+["dop","Un'ambulanza si allontana da te. La sirena ti sembra:","più grave (frequenza minore)",["più acuta (frequenza maggiore)","uguale","più forte","più veloce"],"In allontanamento f₀ = f<sub>s</sub>·v/(v + v<sub>s</sub>) &lt; f<sub>s</sub>."],
+["dop","Mentre un'ambulanza ti passa davanti, la frequenza che senti:","passa da più alta a più bassa di quella emessa",["passa da più bassa a più alta","resta uguale","aumenta sempre","diminuisce e poi torna uguale"],"Prima si avvicina (f maggiore), poi si allontana (f minore)."],
+["dop","Sorgente e osservatore si muovono nella stessa direzione alla stessa velocità. La frequenza percepita:","è uguale a quella emessa",["è maggiore","è minore","è doppia","è nulla"],"Non c'è moto relativo, quindi niente effetto Doppler."],
+["dop","In medicina l'effetto Doppler si usa per:","misurare la velocità del sangue (ecodoppler)",["misurare la pressione arteriosa","misurare la temperatura","produrre raggi X","misurare la massa dei tessuti"],"Gli ultrasuoni riflessi dai globuli rossi cambiano frequenza in base alla loro velocità."],
+["dop","Nella formula f₀ = f<sub>s</sub>·(v + v₀)/v, la grandezza v è:","la velocità del suono nel mezzo",["la velocità dell'osservatore","la velocità della sorgente","la velocità della luce","la frequenza"],"v₀ è la velocità dell'osservatore, v<sub>s</sub> quella della sorgente."],
+["dop","L'effetto Doppler modifica:","la frequenza percepita, non quella emessa",["la frequenza emessa dalla sorgente","la velocità del suono nel mezzo","solo l'intensità","l'ampiezza emessa"],"La sorgente emette sempre f<sub>s</sub>: cambia ciò che arriva all'osservatore."]
+];
+const FC=[
+["pre","Il prefisso che vale 10<sup>−12</sup> si chiama ______ .","pico","pico (p) = 10<sup>−12</sup>."],
+["pre","Il prefisso che vale 10<sup>−9</sup> si chiama ______ .","nano","nano (n) = 10<sup>−9</sup>."],
+["pre","Il prefisso μ si chiama ______ e vale 10<sup>−6</sup>.","micro","micro (μ) = 10<sup>−6</sup>."],
+["man","La pressione indicata da un manometro si chiama pressione ______ .","relativa|manometrica|differenziale","p<sub>rel</sub> = p<sub>ass</sub> − p<sub>atm</sub>."],
+["man","1 mmHg corrisponde a circa ______ Pa.","133|133,3|133.3","1,013·10<sup>5</sup> Pa / 760 ≈ 133 Pa."],
+["mac","In un ciclo, la variazione di energia interna della macchina vale ______ .","0|zero|nulla","U è funzione di stato."],
+["mac","Per una macchina reversibile, la variazione di entropia dell'universo per ciclo vale ______ .","0|zero|nulla","Q<sub>ced</sub>/T<sub>f</sub> = Q<sub>ass</sub>/T<sub>c</sub>."],
+["cost","La carica elementare vale 1,6·10^___ C. Scrivi l'esponente.","-19|−19","e = 1,6·10<sup>−19</sup> C."],
+["cost","La massa dell'elettrone vale 9,1·10^___ kg. Scrivi l'esponente.","-31|−31","m<sub>e</sub> = 9,1·10<sup>−31</sup> kg."],
+["cost","Il numero di Avogadro vale 6,02·10^___ mol⁻¹. Scrivi l'esponente.","23","N<sub>A</sub> = 6,02·10<sup>23</sup> mol<sup>−1</sup>."],
+["ev","L'elettronvolt è un'unità di misura di ______ .","energia","1 eV = 1,6·10<sup>−19</sup> J."],
+["ev","1 MeV corrisponde a 10^___ eV. Scrivi l'esponente.","6","mega = 10<sup>6</sup>."],
+["dop","Se la sorgente si avvicina all'osservatore, la frequenza percepita è ______ di quella emessa.","maggiore|più alta|superiore","Il suono sembra più acuto."],
+["dop","L'ecografia che misura la velocità del flusso sanguigno si chiama eco______ .","doppler|colordoppler|ecodoppler","Sfrutta l'effetto Doppler sugli ultrasuoni riflessi dai globuli rossi."]
+];
+const PFX=[["k",3],["",0],["m",-3],["μ",-6],["n",-9],["p",-12]];
+const CFG=[[800,300,2400,1200],[600,300,1800,1200],[500,250,1000,750],[800,200,4000,2000],[600,200,1200,600],[1000,250,5000,2000],[400,200,800,600],[900,300,2700,1500]];
+const FG=[
+["pre",()=>{let a,b;do{a=R(PFX);b=R(PFX)}while(a===b||Math.abs(a[1]-b[1])>9);const u=R(["m","g","s","L","F"]),v=R([2,3,5,4.5,12,250,0.8]),d=a[1]-b[1],ans=v*10**d;return{q:`Quanto vale ${n(v)} ${a[0]}${u} espresso in ${b[0]}${u}?`,ans,w:[v*10**(-d),ans*1000,ans/1000,ans*10,ans/10],unit:b[0]+u,e:`${a[0]?a[0]+" = 10<sup>"+num(a[1])+"</sup>":"unità = 10<sup>0</sup>"}, ${b[0]?b[0]+" = 10<sup>"+num(b[1])+"</sup>":"unità = 10<sup>0</sup>"}: moltiplica per 10<sup>${num(d)}</sup> → ${n(v)}·10<sup>${num(d)}</sup> = ${n(ans)} ${b[0]}${u}`}}],
+["pre",()=>{const [from,to,f,why]=R([["cm²","m²",1e-4,"(10<sup>−2</sup>)²"],["mm²","m²",1e-6,"(10<sup>−3</sup>)²"],["cm³","m³",1e-6,"(10<sup>−2</sup>)³"],["mm³","m³",1e-9,"(10<sup>−3</sup>)³"],["L","m³",1e-3,"1 L = 1 dm³ = (10<sup>−1</sup>)³ m³"],["mL","m³",1e-6,"1 mL = 1 cm³"],["μm²","m²",1e-12,"(10<sup>−6</sup>)²"],["m²","cm²",1e4,"(10<sup>2</sup>)²"]]),v=R([2,5,12,250,3.5]),ans=v*f;return{q:`Quanto vale ${n(v)} ${from} espresso in ${to}?`,ans,w:[ans*100,ans/100,ans*1000,ans/1000],unit:to,e:`Fattore ${why} = ${n(f)} → ${n(v)}·${n(f)} = ${n(ans)} ${to}. Per aree e volumi il prefisso va al quadrato o al cubo.`}}],
+["man",()=>{const neg=Math.random()<.3,r=neg?-R([10,20,30,50]):R([20,50,80,150,200]),ans=101+r;return{q:`Un manometro segna una pressione relativa di ${n(r)} kPa. Quanto vale la pressione assoluta? (p<sub>atm</sub> = 101 kPa)`,ans,w:[r,101-r,Math.abs(r)+101===ans?Math.abs(r):101+Math.abs(r),r-101],unit:"kPa",e:`p<sub>ass</sub> = p<sub>atm</sub> + p<sub>rel</sub> = 101 ${r<0?"−":"+"} ${Math.abs(r)} = ${ans} kPa`}}],
+["man",()=>{const [nm,d,hs]=R([["acqua",1000,[10,20,50]],["mercurio",13600,[2,5,10,76]]]),h=R(hs),p=d*10*h/100;return{q:`In un manometro a U con ${nm} (d = ${d} kg/m³) il dislivello tra i due rami è ${h} cm. Quanto vale la differenza di pressione? (g = 10 m/s²)`,ans:p,w:[d*10*h,d*h/100,p*10,p/10],unit:"Pa",e:`Δp = d·g·h = ${d}·10·${n(h/100)} = ${n(p)} Pa${h===76?" (circa 1 atm)":""}`}}],
+["man",()=>{const v=R([10,40,80,120,760]),ans=v*101300/760;return{q:`Converti ${v} mmHg in pascal. (1 atm = 760 mmHg = 1,013·10<sup>5</sup> Pa)`,ans,tol:.03,w:[v*13.6,v*101,v/133.3,v*1.333,v*1000],unit:"Pa",e:`1 mmHg = 1,013·10<sup>5</sup>/760 ≈ 133 Pa → ${v}·133 ≈ ${n(ans)} Pa`}}],
+["man",()=>{const r=R([1.5,2,2.5,3]);return{q:`Uno pneumatico gonfiato segna ${n(r)} atm al manometro. Quanto vale la pressione assoluta all'interno, in atm?`,ans:r+1,w:[r,r-1,2*r,1],unit:"atm",e:`p<sub>ass</sub> = p<sub>atm</sub> + p<sub>rel</sub> = 1 + ${n(r)} = ${n(r+1)} atm`}}],
+["mac",()=>{const [Tc,Tf,Qa,Qc]=R(CFG),S=Qc/Tf-Qa/Tc;return{q:`Una macchina termica irreversibile lavora tra due sorgenti ideali a ${n(Tc-273)} °C e ${n(Tf-273)} °C. In ogni ciclo assorbe ${Qa} J dalla sorgente calda e cede ${Qc} J a quella fredda. Quanto vale la variazione di entropia dell'universo per ciclo?`,ans:S,w:[Qc/Tf+Qa/Tc,Qa/Tc-Qc/Tf,0,Qc/(Tf-273)-Qa/(Tc-273),(Qa-Qc)/(Tc-Tf)],unit:"J/K",e:`Temperature in kelvin: T<sub>c</sub> = ${Tc} K, T<sub>f</sub> = ${Tf} K. Sorgente calda: −${Qa}/${Tc} = ${n(-Qa/Tc)} J/K. Sorgente fredda: +${Qc}/${Tf} = +${n(Qc/Tf)} J/K. La macchina in un ciclo ha ΔS = 0. Totale: ΔS<sub>univ</sub> = ${n(S)} J/K, positivo perché è irreversibile.`}}],
+["mac",()=>{const [Tc,Tf]=R(CFG),Qa=R([1000,2000,3000]),Qc=Qa*Tf/Tc;return{q:`Una macchina reversibile lavora tra ${n(Tc-273)} °C e ${n(Tf-273)} °C e assorbe ${Qa} J per ciclo. Quanto calore cede alla sorgente fredda?`,ans:Qc,w:[Qa-Qc,Qa*(Tf-273)/(Tc-273),Qa*Tc/Tf,Qa],unit:"J",e:`Reversibile → ΔS<sub>univ</sub> = 0 → Q<sub>ced</sub>/T<sub>f</sub> = Q<sub>ass</sub>/T<sub>c</sub> → Q<sub>ced</sub> = ${Qa}·${Tf}/${Tc} = ${n(Qc)} J`}}],
+["mac",()=>{const Qa=R([1000,2000,2400,5000]),f=R([0.5,0.6,0.75]),Qc=Qa*f,L=Qa-Qc;return{q:`Una macchina termica assorbe ${Qa} J e cede ${n(Qc)} J per ciclo. Quanto lavoro compie per ciclo?`,ans:L,w:[Qa+Qc,Qc,Qa,Qc-Qa],unit:"J",e:`In un ciclo ΔU = 0 → L = Q<sub>ass</sub> − Q<sub>ced</sub> = ${Qa} − ${n(Qc)} = ${n(L)} J`}}],
+["mac",()=>{const [Tc,Tf]=R(CFG),Qa=R([1000,2000,3000]),L=Qa*(1-Tf/Tc);return{q:`Una macchina lavora tra ${n(Tc-273)} °C e ${n(Tf-273)} °C e assorbe ${Qa} J per ciclo. Qual è il lavoro massimo che può compiere per ciclo?`,ans:L,w:[Qa*(1-(Tf-273)/(Tc-273)),Qa*Tf/Tc,Qa,Qa*(Tc-Tf)/Tf],unit:"J",e:`Il massimo è quello di Carnot: η = 1 − ${Tf}/${Tc} = ${n(1-Tf/Tc)} → L = ${Qa}·${n(1-Tf/Tc)} = ${n(L)} J`}}],
+["mac",()=>{const e=R([20,25,30,40]),Qa=R([1000,2000,5000]),Qc=Qa*(1-e/100);return{q:`Una macchina con rendimento del ${e}% assorbe ${Qa} J per ciclo. Quanto calore cede alla sorgente fredda?`,ans:Qc,w:[Qa*e/100,Qa,Qa*(1+e/100),Qa/(1-e/100)],unit:"J",e:`L = η·Q<sub>ass</sub> = ${n(Qa*e/100)} J → Q<sub>ced</sub> = Q<sub>ass</sub> − L = ${n(Qc)} J`}}],
+["cost",()=>{const Q=R([1.6,3.2,16,0.32,8]),N=Q*1e-6/1.6e-19;return{q:`Quanti elettroni corrispondono a una carica di ${n(Q)} μC? (e = 1,6·10<sup>−19</sup> C)`,ans:N,w:[N*1000,N/1000,N*1e6,N/1e6],unit:"",e:`N = Q/e = ${n(Q)}·10<sup>−6</sup>/1,6·10<sup>−19</sup> = ${n(N)}`}}],
+["cost",()=>{const N=R([1e10,5e12,2e15,6.25e18]),Q=N*1.6e-19;return{q:`Qual è la carica complessiva di ${n(N)} elettroni, in valore assoluto? (e = 1,6·10<sup>−19</sup> C)`,ans:Q,w:[N/1.6e-19,Q*1000,Q/1000,1.6e-19],unit:"C",e:`Q = N·e = ${n(N)}·1,6·10<sup>−19</sup> = ${n(Q)} C${N===6.25e18?" (servono 6,25·10<sup>18</sup> elettroni per fare 1 C)":""}`}}],
+["cost",()=>{const m=R([0.5,2,3,0.1]),N=m*6.02e23;return{q:`Quante molecole ci sono in ${n(m)} mol di acqua? (N<sub>A</sub> = 6,02·10<sup>23</sup> mol<sup>−1</sup>)`,ans:N,w:[N*10,N/10,6.02e23/m,m/6.02e23],unit:"",e:`N = n·N<sub>A</sub> = ${n(m)}·6,02·10<sup>23</sup> = ${n(N)}`}}],
+["ev",()=>{const [v,u,f]=R([[1,"eV",1],[2,"eV",1],[5,"eV",1],[13.6,"eV",1],[2,"keV",1e3],[10,"keV",1e3],[1,"MeV",1e6],[5,"MeV",1e6]]),J=v*f*1.6e-19;return{q:`Converti ${n(v)} ${u} in joule.`,ans:J,w:[v*f/1.6e-19,J*1000,J/1000,v*1.6e-19===J?J*1e6:v*1.6e-19],unit:"J",e:`${u==="eV"?"":`${n(v)} ${u} = ${n(v*f)} eV; `}E = ${n(v*f)}·1,6·10<sup>−19</sup> = ${n(J)} J`}}],
+["ev",()=>{const [J,ev]=R([[3.2e-19,2],[8e-19,5],[4.8e-19,3],[1.6e-16,1000],[1.6e-13,1e6]]);return{q:`Un fotone ha energia ${n(J)} J. Quanto vale in elettronvolt?`,ans:ev,w:[J*1.6e-19,ev*1000,ev/1000,ev*10],unit:"eV",e:`E = ${n(J)}/1,6·10<sup>−19</sup> = ${n(ev)} eV`}}],
+["ev",()=>{const [p,q]=R([["Un elettrone",1],["Un protone",1],["Una particella α (carica +2e)",2]]),V=R([100,500,1000,5000]),K=q*V;return{q:`${p} parte da fermo ed è accelerato da una d.d.p. di ${V} V. Quanta energia cinetica acquista, in eV?`,ans:K,w:[q===2?V:2*V,K*1.6e-19,V/2,K*1000],unit:"eV",e:`K = |q|·ΔV = ${q===2?"2e":"e"}·${V} V = ${n(K)} eV`}}],
+["ev",()=>{const l=R([620,310,248,124,413]),E=1240/l;return{q:`Quanta energia ha, in eV, un fotone di lunghezza d'onda ${l} nm? (h·c ≈ 1240 eV·nm)`,ans:E,tol:.02,w:[l/1240,1240*l,E*1.6e-19,E*10],unit:"eV",e:`E = hc/λ = 1240/${l} ≈ ${n(E)} eV`}}],
+["dop",()=>{const vs=R([34,68,85]),fs=R([400,500,600,900]),f=fs*340/(340-vs);return{q:`Una sorgente che emette a ${fs} Hz si avvicina a ${vs} m/s a un osservatore fermo. Che frequenza percepisce l'osservatore? (v<sub>suono</sub> = 340 m/s)`,ans:f,tol:.004,w:[fs*340/(340+vs),fs*(340+vs)/340,fs*(340-vs)/340,fs],unit:"Hz",e:`Sorgente in avvicinamento: f₀ = f<sub>s</sub>·v/(v − v<sub>s</sub>) = ${fs}·340/${340-vs} = ${n(f)} Hz`}}],
+["dop",()=>{const vs=R([20,68,85]),fs=R([400,500,600,900]),f=fs*340/(340+vs);return{q:`Una sorgente che emette a ${fs} Hz si allontana a ${vs} m/s da un osservatore fermo. Che frequenza percepisce l'osservatore? (v<sub>suono</sub> = 340 m/s)`,ans:f,tol:.004,w:[fs*340/(340-vs),fs*(340-vs)/340,fs*(340+vs)/340,fs],unit:"Hz",e:`Sorgente in allontanamento: f₀ = f<sub>s</sub>·v/(v + v<sub>s</sub>) = ${fs}·340/${340+vs} = ${n(f)} Hz`}}],
+["dop",()=>{const vo=R([17,34,68]),fs=R([500,1000]),f=fs*(340-vo)/340;return{q:`Un osservatore si allontana a ${vo} m/s da una sorgente ferma che emette a ${fs} Hz. Che frequenza percepisce? (v<sub>suono</sub> = 340 m/s)`,ans:f,tol:.004,w:[fs*(340+vo)/340,fs*340/(340+vo),fs*340/(340-vo),fs],unit:"Hz",e:`Osservatore in allontanamento: f₀ = f<sub>s</sub>·(v − v₀)/v = ${fs}·${340-vo}/340 = ${n(f)} Hz`}}],
+["dop",()=>{const vo=R([17,34]),vs=R([17,34]),fs=R([500,1000]),f=fs*(340+vo)/(340-vs);return{q:`Un'auto con la sirena a ${fs} Hz viaggia a ${vs} m/s verso un ciclista che le va incontro a ${vo} m/s. Che frequenza sente il ciclista? (v<sub>suono</sub> = 340 m/s)`,ans:f,tol:.004,w:[fs*(340-vo)/(340+vs),fs*(340+vo)/340,fs*340/(340-vs),fs],unit:"Hz",e:`Si avvicinano entrambi: f₀ = f<sub>s</sub>·(v + v₀)/(v − v<sub>s</sub>) = ${fs}·${340+vo}/${340-vs} = ${n(f)} Hz`}}]
+];
+M.push(...FM.map(x=>[TU[x[0]],x[1],x[2],x[3],x[4],x[0]]));
+C.push(...FC.map(x=>[TU[x[0]],x[1],x[2],x[3],x[0]]));
+GEN.push(...FG.map(x=>[TU[x[0]],x[1],x[0]]));
+M.push(
+[6,"Il lavoro compiuto dal <b>campo elettrico</b> su una carica q che si sposta tra due punti con d.d.p. ΔV = V<sub>B</sub> − V<sub>A</sub> è:","−q·ΔV",["+q·ΔV","q/ΔV","−ΔV/q","sempre nullo"],"L<sub>campo</sub> = −ΔU = −q·ΔV. Una carica positiva che va verso potenziali più bassi (ΔV &lt; 0) riceve lavoro positivo dal campo. Una forza esterna compie invece +q·ΔV."],
+[3,"1 bar corrisponde a circa:","750 mmHg",["760 mmHg","1 atm esatta","133 mmHg","10<sup>5</sup> mmHg"],"Due strade: 760 mmHg/1,013 ≈ 750 mmHg (perché 1 atm = 1,013 bar), oppure 10<sup>5</sup> Pa/133 Pa ≈ 750 mmHg. Invece 1 atm = 1,013·10<sup>5</sup> Pa = 760 mmHg.","man"]);
+GEN.push([6,()=>{const q=R([2,5,10]),VA=R([100,200,400]),VB=R([-100,0,300,600]),dV=VB-VA,ext=Math.random()<.5,L=(ext?1:-1)*q*1e-6*dV;return{q:`Una carica di +${q} μC si sposta da un punto a potenziale ${n(VA)} V a uno a ${n(VB)} V. Quanto lavoro compie ${ext?"la forza esterna che la sposta lentamente":"il campo elettrico"}?`,ans:L,w:[-L,L*1e6,q*1e-6*(VA+VB),L/1000],unit:"J",e:`ΔV = V<sub>B</sub> − V<sub>A</sub> = ${n(dV)} V. ${ext?"Forza esterna: L = +q·ΔV":"Campo: L = −q·ΔV"} = ${ext?"":"−"}${n(q)}·10<sup>−6</sup>·(${n(dV)}) = ${n(L)} J`}}]);
+
+/* anche le domande già esistenti sugli stessi argomenti entrano negli esercizi mirati */
+const RX=[["man",/manometr/i],["dop",/Doppler|sorgente sonora si avvicina|osservatore si avvicina/i],["ev",/\beV\b|elettronvolt|da una d\.d\.p\.|dalla stessa d\.d\.p/i],["mac",/Carnot|rendimento|macchina termica/i],["cost",/costante di Coulomb|carica elementare/i],["pre",/1 litro|1 dm<sup>3<\/sup>/]];
+const tagOfText=s=>{for(const[t,r]of RX)if(r.test(s))return t;return null};
+const TM=M.map(m=>m[5]||tagOfText(m[1]+" "+m[2]));
+const TCX=C.map(c=>c[4]||tagOfText(c[1]));
+const TG=GEN.map(g=>{if(g[2])return g[2];try{return tagOfText(g[1]().q)}catch(e){return null}});
+
 /* ---------- Flashcard formule: [unità, nome, formula, nota] ---------- */
 const F=[
-[1,"Conversioni di pressione","1 atm = 760 mmHg = 760 Torr ≈ 1,01·10<sup>5</sup> Pa ≈ 1,01 bar",""],
-[1,"Conversioni di energia","1 kcal = 4184 J<br>1 eV = 1,6·10<sup>−19</sup> J",""],
+[1,"Conversioni di pressione","1 atm = 760 mmHg = 760 Torr ≈ 1,013·10<sup>5</sup> Pa<br>1 bar = 10<sup>5</sup> Pa ≈ 750 mmHg<br>1 mmHg ≈ 133 Pa","1 atm = 1,013 bar · 750 = 760/1,013 = 10<sup>5</sup>/133"],
+[1,"Conversioni di energia","1 kcal = 4184 J<br>1 kWh = 3,6·10<sup>6</sup> J",""],
+[1,"Elettronvolt","1 eV = 1,6·10<sup>−19</sup> J<br>1 keV = 1,6·10<sup>−16</sup> J<br>1 MeV = 1,6·10<sup>−13</sup> J","energia acquistata da una carica e attraverso 1 V"],
+[1,"Carica dell'elettrone","−e = −1,6·10<sup>−19</sup> C","protone: +e · e = carica elementare"],
 [1,"Conversioni di temperatura","K = °C + 273<br>°F = °C·9/5 + 32",""],
 [1,"Litro","1 L = 1 dm³ = 10<sup>−3</sup> m³",""],
 [1,"MRU: legge oraria","s = s₀ + v·t","v = Δs/Δt costante"],
@@ -467,7 +579,7 @@ const F=[
 [6,"Potenziale","V = k₀Q/r<br>ΔV = ΔU/q","campo uniforme: ΔV = E·d"],
 [6,"Corrente","I = ΔQ/Δt","A = C/s"],
 [6,"Leggi di Ohm","ΔV = R·I<br>R = ρ·L/S",""],
-[6,"Lavoro elettrico","L = Δq·ΔV = I·Δt·ΔV",""],
+[6,"Lavoro e campo elettrico","campo: L = −q·ΔV = −ΔU<br>forza esterna: L = +q·ΔV = ΔU<br>in un circuito: L = I·Δt·ΔV",""],
 [6,"Potenza elettrica","P = I·ΔV = I²R = ΔV²/R",""],
 [6,"Resistenze in serie e parallelo","serie: R = R₁ + R₂<br>parallelo: 1/R = 1/R₁ + 1/R₂",""],
 [6,"Capacità","C = Q/ΔV = ε₀ε<sub>r</sub>·A/d",""],
@@ -531,7 +643,7 @@ function fromId(id,mode){const k=id[0],i=+id.slice(1);if(k==="m"&&M[i])return mk
 let st=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.u&&Array.isArray(s.w))return s}catch(e){}return{u:{},w:[]}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function rec(q,ok){const u=st.u[q.u]||(st.u[q.u]={c:0,t:0});u.t++;if(ok)u.c++;const i=st.w.indexOf(q.id);if(ok&&i>=0)st.w.splice(i,1);if(!ok&&i<0)st.w.push(q.id);save()}
-let S={screen:"home",units:[1,2,3,4,5,6,7],ttype:"mix",tcount:20,sess:null,fl:null,last:null,onlyBad:false};
+let S={screen:"home",units:[1,2,3,4,5,6,7],ttype:"mix",tcount:20,topics:Object.keys(TOP),fcount:20,sess:null,fl:null,last:null,onlyBad:false};
 
 const cnt={};for(let u=1;u<=7;u++)cnt[u]=M.filter(x=>x[0]===u).length+C.filter(x=>x[0]===u).length+GEN.filter(x=>x[0]===u).length;
 
@@ -546,6 +658,11 @@ function startTrain(){const P=[];const U=S.units,t=S.ttype;
  if(!P.length){toast("Seleziona almeno un'unità.");return}
  const qs=shuffle(P).slice(0,Math.min(S.tcount,P.length)).map(f=>f());
  S.sess={mode:"train",qs,i:0,ans:[],done:[],ok:[]};S.last="train";go("quiz")}
+function startFocus(){const T=S.topics;if(!T.length){toast("Scegli almeno un argomento.");return}
+ const P=[],G=[];M.forEach((m,i)=>{if(T.includes(TM[i]))P.push(()=>Object.assign(mkM(i),{top:TOP[TM[i]]}))});C.forEach((c,i)=>{if(T.includes(TCX[i]))P.push(()=>Object.assign(mkC(i),{top:TOP[TCX[i]]}))});
+ GEN.forEach((g,i)=>{if(T.includes(TG[i]))G.push(()=>Object.assign(mkG(i,Math.random()<.5?"mc":"cp"),{top:TOP[TG[i]]}))});
+ let pool=shuffle(P.concat(G));while(pool.length<S.fcount&&G.length)pool=pool.concat(shuffle(G));
+ const qs=pool.slice(0,S.fcount).map(f=>f());S.sess={mode:"focus",qs,i:0,ans:[],done:[],ok:[]};go("quiz")}
 function startReview(){const qs=shuffle(st.w).map(id=>fromId(id)).filter(Boolean);if(!qs.length){toast("Nessun errore da ripassare.");return}S.sess={mode:"review",qs,i:0,ans:[],done:[],ok:[]};S.last="review";go("quiz")}
 function startSim(){const U=S.units;if(!U.length){toast("Seleziona almeno un'unità.");return}
  const gi=shuffle(GEN.map((g,i)=>i).filter(i=>U.includes(GEN[i][0])));const half=Math.ceil(gi.length/2);
@@ -567,6 +684,7 @@ function vHome(){const totQ=M.length+C.length;
 <div class="tiles">${tiles}</div>
 <div class="sec"><h2>Come vuoi allenarti</h2></div>
 <div class="modes">
+<div class="mode focus"><h2>Esercizi mirati</h2><p>Gli argomenti della tua lista, con molti esercizi numerici a dati sempre nuovi. Scegli quali allenare.</p><div class="seg">${Object.keys(TOP).map(t=>`<button data-a="topic" data-t="${t}" aria-pressed="${S.topics.includes(t)}">${TOP[t]} <span class="cn">${TM.filter(x=>x===t).length+TCX.filter(x=>x===t).length+TG.filter(x=>x===t).length}</span></button>`).join("")}</div><div class="seg">${seg("fcount",[[10,"10"],[20,"20"],[31,"31"],[50,"50"]])}</div><button class="btn" data-a="focus">Inizia</button></div>
 <div class="mode"><h2>Allenamento</h2><p>Una domanda alla volta, con correzione e spiegazione subito.</p><div class="seg">${seg("ttype",[["mix","Misto"],["mc","Multipla"],["cp","Completamento"]])}</div><div class="seg">${seg("tcount",[[10,"10"],[20,"20"],[31,"31"],[60,"60"]])}</div><button class="btn" data-a="train">Inizia</button></div>
 <div class="mode"><h2>Simulazione d'esame</h2><p>Formato 2026/27: 21 a risposta multipla e 10 a completamento in 50 minuti. +1 giusta, −0,1 sbagliata, 0 in bianco.</p><button class="btn" data-a="sim">Inizia la simulazione</button></div>
 <div class="mode"><h2>Flashcard formule</h2><p>${F.filter(f=>S.units.includes(f[0])).length} formule dai tuoi fogli: leggi il nome, ricorda la formula, gira la carta.</p><button class="btn ghost" data-a="flash">Apri le flashcard</button></div>
@@ -576,7 +694,7 @@ function vHome(){const totQ=M.length+C.length;
 <p class="foot">Le statistiche restano solo su questo dispositivo. Il formato d'esame è quello indicato per il 2026/27 (fonte: Testbusters, luglio 2026): controlla sempre il bando del tuo ateneo. <button class="mini" data-a="reset">Azzera statistiche</button></p>`}
 
 function qHead(q,i,N){return`<div class="qbar"><button class="x" data-a="exit">Esci</button><div class="prog"><i style="width:${100*(i+(S.sess.done&&S.sess.done[i]?1:0))/N}%"></i></div><span class="cnt">${i+1} / ${N}</span></div>`}
-function tagOf(q){return`<span class="tag">UNITÀ ${q.u}<small>${q.type==="mc"?"risposta multipla":"completamento"}</small></span>`}
+function tagOf(q){return`<span class="tag">UNITÀ ${q.u}<small>${q.top?q.top+" · ":""}${q.type==="mc"?"risposta multipla":"completamento"}</small></span>`}
 function vQuiz(){const s=S.sess,i=s.i,q=s.qs[i],N=s.qs.length,done=!!s.done[i];let body;
  if(q.type==="mc")body=`<div class="opts">${q.opts.map((o,k)=>{let c="";if(done)c=k===q.ci?"ok":(k===s.ans[i]?"ko":"dim");return`<button class="opt ${c}" data-a="pick" data-k="${k}" ${done?"disabled":""}><span class="l">${"ABCDE"[k]}</span><span>${o}</span></button>`}).join("")}</div>`;
  else body=`<form class="cp" data-f="cp"><input id="cpin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="La tua risposta" placeholder="La tua risposta" ${done?`disabled class="${s.ok[i]?"ok":"ko"}"`:""} value="${esc(s.ans[i]||"")}"><button class="btn" ${done?"disabled":""}>Conferma</button></form><p class="hint">${q.hint}</p>`;
@@ -587,7 +705,7 @@ function yours(q,a){if(a==null||a==="")return"in bianco";return q.type==="mc"?q.
 function revList(qs,ans,oks,only){return`<ul class="rev">${qs.map((q,k)=>{const a=ans[k],blank=a==null||a==="",ok=oks[k];if(only&&ok)return"";return`<li style="--c:var(--u${q.u})"><span class="st ${ok?"g":blank?"n":"b"}">${k+1}. ${ok?"Giusta":blank?"In bianco":"Sbagliata"} · Unità ${q.u}</span><p class="qq">${q.q}</p>${ok?"":`<p>La tua: ${yours(q,a)}</p>`}<p>Corretta: <b>${q.ansHtml}</b></p><p class="ex">${q.e}</p></li>`}).join("")}</ul>`}
 function vResult(){const s=S.sess,N=s.qs.length,c=s.ok.filter(Boolean).length,p=Math.round(100*c/N);
  return`<h1>${p>=80?"Ottimo lavoro":p>=60?"Buona base":"Da ripassare"}</h1><p class="big">${c}<small> / ${N}</small></p><p class="lead">${p}% di risposte giuste.${c<N?" Qui sotto trovi solo quelle da rivedere, con la spiegazione.":""}</p>
-<div class="row"><button class="btn" data-a="${s.mode==="review"?"review":"train"}">${s.mode==="review"?"Ripassa ancora":"Altre domande"}</button><button class="btn ghost" data-a="home">Home</button></div>${c<N?revList(s.qs,s.ans,s.ok,true):""}`}
+<div class="row"><button class="btn" data-a="${s.mode==="review"?"review":s.mode==="focus"?"focus":"train"}">${s.mode==="review"?"Ripassa ancora":"Altre domande"}</button><button class="btn ghost" data-a="home">Home</button></div>${c<N?revList(s.qs,s.ans,s.ok,true):""}`}
 
 function answered(k){const a=S.sess.ans[k];return a!=null&&a!==""}
 function fmtT(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return m+":"+String(s).padStart(2,"0")}
@@ -625,7 +743,9 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.d
  case"unit":{const u=+b.dataset.u;S.units=S.units.includes(u)?S.units.filter(x=>x!==u):S.units.concat(u).sort();render();break}
  case"all":S.units=[1,2,3,4,5,6,7];render();break;
  case"none":S.units=[];render();break;
- case"set":{const k=b.dataset.k;S[k]=k==="tcount"?+b.dataset.v:b.dataset.v;render();break}
+ case"set":{const k=b.dataset.k;S[k]=(k==="tcount"||k==="fcount")?+b.dataset.v:b.dataset.v;render();break}
+ case"topic":{const t=b.dataset.t;S.topics=S.topics.includes(t)?S.topics.filter(x=>x!==t):S.topics.concat(t);render();break}
+ case"focus":startFocus();break;
  case"train":startTrain();break;
  case"review":startReview();break;
  case"sim":startSim();break;
@@ -656,7 +776,7 @@ document.addEventListener("keydown",e=>{if(document.querySelector(".modal"))retu
 setInterval(()=>{if(S.screen!=="sim"||!S.sess)return;const left=S.sess.end-Date.now(),el=document.getElementById("timer");if(el){el.textContent=fmtT(left);el.classList.toggle("low",left<300000)}if(left<=0){toast("Tempo scaduto: simulazione consegnata.");submitSim()}},1000);
 
 window.claude?.hot?.snapshot?.(()=>({S}));
-const start=d=>{if(d&&d.S&&d.S.screen)S=d.S;render()};
+const start=d=>{if(d&&d.S&&d.S.screen)S=d.S;if(!S.topics)S.topics=Object.keys(TOP);if(!S.fcount)S.fcount=20;render()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>
